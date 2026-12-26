@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>課堂作答</title>
+<style>
+:root{--navy:#1E2761;--gold:#C9922E;--bg:#F5F6FA;--card:#fff;--ink:#1b1b1b;--mut:#5d6273;--line:#d9dce6;--err:#b3261e}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+header{background:var(--navy);color:#fff;padding:22px 18px 18px;border-bottom:4px solid var(--gold)}
+.wrap{max-width:640px;margin:0 auto}
+.tag{display:inline-block;font-size:13px;color:var(--navy);background:var(--gold);border-radius:3px;padding:1px 8px;margin-bottom:8px}
+header .meta{font-size:14px;opacity:.85}
+header h1{font-size:22px;line-height:1.35;margin:4px 0 0}
+main{padding:18px 14px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:14px}
+label.f{display:block;font-weight:700;color:var(--navy);margin-bottom:6px}
+input[type=text],textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:10px 12px;background:#fff}
+input[type=text]:focus,textarea:focus{outline:2px solid var(--gold);border-color:var(--gold)}
+.row+.row{margin-top:14px}
+.qn{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}
+.qn b{flex:none;width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;margin-top:2px}
+.qn p{margin:0}
+textarea{min-height:150px;resize:vertical;line-height:1.6}
+.hint{font-size:13px;color:var(--mut);margin-top:4px}
+.bad{border-color:var(--err)!important}
+.msg{color:var(--err);font-size:14px;margin-top:6px;display:none}
+button{font:inherit;cursor:pointer;border:0;border-radius:8px}
+.primary{width:100%;background:var(--navy);color:#fff;font-size:18px;font-weight:700;padding:14px;border-bottom:3px solid var(--gold)}
+.primary:disabled{opacity:.6}
+.ghost{background:#fff;color:var(--navy);border:1px solid var(--navy);padding:10px 14px;width:100%;margin-top:10px}
+.done{text-align:center}
+.done .ok{font-size:44px;line-height:1;color:var(--gold)}
+.done h2{color:var(--navy);margin:8px 0 4px;font-size:24px}
+.done .time{font-size:17px;font-weight:700}
+.done .who{color:var(--mut);font-size:14px;margin-top:6px}
+.fallback{display:none;background:#fff8ec;border:1px solid var(--gold);border-radius:8px;padding:14px;margin-top:14px;font-size:15px}
+.foot{font-size:12px;color:var(--mut);text-align:center;margin-top:18px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <span class="tag" id="type">個案討論</span>
+  <div class="meta" id="meta"></div>
+  <h1 id="title"></h1>
+</div></header>
+
+<main class="wrap">
+<form id="f" novalidate>
+  <div class="card">
+    <div class="row">
+      <label class="f" for="sid">學號</label>
+      <input type="text" id="sid" autocomplete="off" inputmode="text" maxlength="20">
+      <div class="msg" id="sid-msg">請填學號</div>
+    </div>
+    <div class="row">
+      <label class="f" for="name">姓名</label>
+      <input type="text" id="name" autocomplete="name" maxlength="30">
+      <div class="msg" id="name-msg">請填姓名</div>
+    </div>
+  </div>
+  <div id="qs"></div>
+  <button class="primary" type="submit" id="send">送出</button>
+  <div class="hint" style="text-align:center;margin-top:8px">每題都要填。寫到一半離開，回來時答案還在。</div>
+  <div class="fallback" id="fallback">
+    <p style="margin:0 0 8px"><b>這次沒有送出去。</b>請檢查網路後再按一次「送出」。如果還是不行，按下面的按鈕，會打開已經幫你填好的 Google 表單，在那裡按「提交」就可以。</p>
+    <button class="ghost" type="button" id="openForm">打開已填好的表單</button>
+  </div>
+</form>
+
+<div class="card done" id="done" hidden>
+  <div class="ok">✓</div>
+  <h2>已收到</h2>
+  <div class="time" id="when"></div>
+  <div class="who" id="who"></div>
+  <p class="hint" style="margin-top:12px">請把這個畫面截圖留存，當作繳交證明。</p>
+  <button class="ghost" type="button" id="again">修改後再送一次</button>
+</div>
+
+<div class="card" id="missing" hidden><p style="margin:0">找不到這份作答，請再掃一次紙本上的 QR code，或問老師。</p></div>
+<div class="foot">課堂作答｜答案會送到老師的 Google 表單</div>
+</main>
+
+<script src="data.js"></script>
+<script>
+(function(){
+  var params = new URLSearchParams(location.search);
+  var key = params.get("k") || window.DEFAULT_KEY;
+  var A = (window.ASSIGNMENTS||{})[key];
+  var $ = function(id){return document.getElementById(id);};
+  if(!A){ $("f").hidden = true; $("missing").hidden = false; return; }
+
+  document.title = A.title + "｜課堂作答";
+  $("type").textContent = A.type;
+  $("meta").textContent = A.course + "｜" + A.chapter;
+  $("title").textContent = A.title;
+
+  var qs = $("qs");
+  A.questions.forEach(function(q,i){
+    var c = document.createElement("div"); c.className = "card";
+    var head = document.createElement("div"); head.className = "qn";
+    var b = document.createElement("b"); b.textContent = i+1;
+    var p = document.createElement("p"); p.textContent = q;
+    var lab = document.createElement("label"); lab.className = "f"; lab.htmlFor = "q"+i;
+    lab.textContent = "你的回答"; lab.style.marginTop = "4px";
+    var t = document.createElement("textarea"); t.id = "q"+i; t.rows = 6;
+    var m = document.createElement("div"); m.className = "msg"; m.id = "q"+i+"-msg"; m.textContent = "這題還沒寫";
+    head.appendChild(b); head.appendChild(p);
+    c.appendChild(head); c.appendChild(lab); c.appendChild(t); c.appendChild(m);
+    qs.appendChild(c);
+  });
+
+  // 草稿：存在這支手機上，避免寫到一半離開就不見
+  var draftKey = "classanswer:" + key;
+  function fields(){ var ids=["sid","name"]; A.questions.forEach(function(_,i){ids.push("q"+i);}); return ids; }
+  function saveDraft(){ var d={}; fields().forEach(function(id){d[id]=$(id).value;}); try{localStorage.setItem(draftKey, JSON.stringify(d));}catch(e){} }
+  try{ var d = JSON.parse(localStorage.getItem(draftKey)||"{}"); fields().forEach(function(id){ if(d[id]) $(id).value = d[id]; }); }catch(e){}
+  fields().forEach(function(id){ $(id).addEventListener("input", function(){ $(id).classList.remove("bad"); $(id+"-msg").style.display="none"; saveDraft(); }); });
+
+  function packAnswer(){
+    return A.questions.map(function(q,i){ return "【第 " + (i+1) + " 題】\n" + $("q"+i).value.trim(); }).join("\n\n");
+  }
+  function payload(){
+    var E = window.FORM.entry, o = {};
+    o[E.sid] = $("sid").value.trim();
+    o[E.name] = $("name").value.trim();
+    o[E.course] = A.course;
+    o[E.unit] = A.unitLabel;
+    o[E.answer] = packAnswer();
+    return o;
+  }
+  function validate(){
+    var first = null;
+    fields().forEach(function(id){
+      var bad = !$(id).value.trim();
+      $(id).classList.toggle("bad", bad);
+      $(id+"-msg").style.display = bad ? "block" : "none";
+      if(bad && !first) first = $(id);
+    });
+    if(first){ first.scrollIntoView({behavior:"smooth",block:"center"}); first.focus({preventScroll:true}); return false; }
+    return true;
+  }
+  function prefillUrl(){
+    var u = new URL(window.FORM.base + "/viewform"); u.searchParams.set("usp","pp_url");
+    var p = payload(); Object.keys(p).forEach(function(k){ u.searchParams.set(k, p[k]); });
+    return u.toString();
+  }
+  function showDone(){
+    var now = new Date();
+    var t = now.toLocaleString("zh-TW",{timeZone:"Asia/Taipei",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});
+    $("when").textContent = "送出時間：" + t;
+    $("who").textContent = $("sid").value.trim() + "　" + $("name").value.trim() + "｜" + A.title;
+    $("f").hidden = true; $("done").hidden = false; window.scrollTo(0,0);
+  }
+
+  var busy = false;
+  $("f").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    if(busy || !validate()) return;
+    busy = true; $("send").disabled = true; $("send").textContent = "送出中…";
+    $("fallback").style.display = "none";
+    var body = new URLSearchParams(payload());
+    var ctrl = ("AbortController" in window) ? new AbortController() : null;
+    var timer = setTimeout(function(){ if(ctrl) ctrl.abort(); }, 15000);
+    fetch(window.FORM.base + "/formResponse", {method:"POST", mode:"no-cors", body:body, signal: ctrl ? ctrl.signal : undefined})
+      .then(function(){ clearTimeout(timer); showDone(); })
+      .catch(function(){ clearTimeout(timer); $("fallback").style.display = "block"; $("fallback").scrollIntoView({behavior:"smooth",block:"center"}); })
+      .then(function(){ busy = false; $("send").disabled = false; $("send").textContent = "送出"; });
+  });
+  $("openForm").addEventListener("click", function(){ window.open(prefillUrl(), "_blank"); });
+  $("again").addEventListener("click", function(){ $("done").hidden = true; $("f").hidden = false; });
+
+  window.__classAnswer = {payload:payload, prefillUrl:prefillUrl, packAnswer:packAnswer}; // 測試用
+})();
+</script>
+</body>
+</html>
