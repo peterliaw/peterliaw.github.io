@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>決策：課後習題</title>
+<link rel="stylesheet" href="../../answer/assets/app.css">
+<link rel="stylesheet" href="../assets/quiz.css">
+</head>
+<body>
+<header><div class="wrap">
+  <span class="tag" id="type">課後習題</span>
+  <div class="meta" id="meta">管理學｜第 5 章　決策</div>
+  <h1 id="title">決策：課後習題</h1>
+</div></header>
+<main class="wrap">
+<form id="f" novalidate>
+  <div class="card">
+    <div class="row">
+      <label class="f" for="sid" id="sid-l"></label>
+      <input type="text" id="sid" autocomplete="off" maxlength="20">
+      <div class="msg" id="sid-msg"></div>
+    </div>
+    <div class="row">
+      <label class="f" for="name" id="name-l"></label>
+      <input type="text" id="name" autocomplete="name" maxlength="30">
+      <div class="msg" id="name-msg"></div>
+    </div>
+  </div>
+  <div id="qs"></div>
+  <button class="primary" type="submit" id="send"></button>
+  <div class="hint" id="hint" style="text-align:center;margin-top:8px"></div>
+  <div class="fallback" id="fallback">
+    <p style="margin:0 0 8px" id="fallback-t"></p>
+    <button class="ghost" type="button" id="openForm"></button>
+  </div>
+</form>
+<div class="card done" id="done" hidden>
+  <div class="ok">✓</div>
+  <h2 id="done-h"></h2>
+  <div class="time" id="when"></div>
+  <div class="who" id="who"></div>
+  <div class="mine" id="mine"></div>
+  <p class="hint" style="margin-top:12px" id="shot"></p>
+  <button class="ghost" type="button" id="again"></button>
+</div>
+<div class="foot" id="foot"></div>
+</main>
+<script>window.QUIZ={"key": "mgt-05", "lang": "zh", "meta": "管理學｜第 5 章　決策", "title": "決策：課後習題", "course": "管理學", "unitLabel": "QZ-MGT-05｜管理學 第 5 章　決策｜課後習題", "mc": [{"q": "依 Simon（1955）的有限理性，人通常選擇什麼樣的方案？", "o": ["別人選的方案", "最便宜的方案", "最好的最佳解", "夠好的滿意解"]}, {"q": "請假、退換貨這類常常發生、照規則就能處理的決策，叫什麼？", "o": ["非程序化決策", "程序化決策", "直覺決策", "群體決策"]}, {"q": "定存一年的利息屬於哪一種決策情境？", "o": ["風險", "不確定", "確定", "模糊"]}, {"q": "提出捷思與偏誤研究的學者是誰？", "o": ["Tversky 與 Kahneman", "Taylor 與 Fayol", "Pfeffer 與 Salancik", "Burns 與 Stalker"]}, {"q": "提出團體迷思的學者是誰？", "o": ["Simon", "Janis", "Catmull", "Staw"]}, {"q": "每個人先自己寫下想法，再輪流報告、投票，這是哪一種方法？", "o": ["腦力激盪", "德爾菲法", "名義群體法", "加權評分"]}, {"q": "問題還沒發生就主動找出未來可能的問題，屬於哪一種決策者？", "o": ["問題解決者", "問題製造者", "問題尋求者", "問題趨避者"]}, {"q": "找租屋時訂好預算、距離、要有冷氣，看到第一間符合的就租。這最符合哪一個概念？", "o": ["滿意解", "承諾升高", "團體迷思", "最佳解"]}, {"q": "剛看完飛機失事新聞，就覺得坐飛機比騎機車危險。這是哪一種偏誤？", "o": ["承諾升高", "定錨", "代表性", "可得性"]}, {"q": "二手店老闆開價三千，殺到兩千覺得賺到，行情其實只有一千。這是哪一種偏誤？", "o": ["可得性", "定錨", "團體迷思", "代表性"]}, {"q": "電影看了一半發現很難看，票錢拿不回來。依本章，該怎麼判斷要不要繼續看？", "o": ["問旁邊的人怎麼想", "只比接下來的時間值不值得", "看片長還剩多少", "票錢已付，一定要看完"]}, {"q": "擺攤遇到下雨或不下雨，知道可能的結果但不確定機率，屬於哪一種情境？", "o": ["確定", "不確定", "程序化", "風險"]}, {"q": "Pixar 的智囊團給意見但不替導演做決定。這說明群體的價值在哪裡？", "o": ["提供不同角度和真話", "讓權威決定一切", "用投票取代負責的人", "讓決策更快"]}, {"q": "群體決策的缺點不包括哪一項？", "o": ["可能出現團體迷思", "花的時間長", "失敗時責任不清", "資訊和點子比較多"]}, {"q": "用加權評分比較三份打工，原本補習班最高。把「離學校近」的權重提高後，超商變第一。這說明什麼？", "o": ["加權評分算錯了", "權重不會影響結果", "超商本來就最好", "權重會改變結果"]}, {"q": "擺攤晴天 70% 賺 3,000、下雨 30% 虧 500，期望值為正。依本章，還要一起考慮什麼？", "o": ["期望值算法不對", "晴天機率一定更高", "虧損撐不撐得住", "不用考慮其他因素"]}, {"q": "社團成發前，有人覺得辦在期中考前一週不妥，但看大家都點頭就沒說話，結果一半的人請假。依本章，最好的預防方法是？", "o": ["讓社長一個人決定", "直接投票表決", "指定一個人專門唱反調", "加快開會速度"]}, {"q": "一家公司投入大量資金的新品牌一直虧損，主管還是不斷加碼。依 Staw，最可能的原因是？", "o": ["名義群體法", "承諾升高", "可得性偏誤", "滿意解"]}, {"q": "一位經驗豐富的消防員靠直覺判斷火場要撤退，事後證明是對的。依本章，最好的解讀是？", "o": ["熟悉領域裡直覺很準", "直覺永遠比理性好", "這只是運氣", "直覺一定會出錯"]}, {"q": "一群專家分散各地、不想互相影響，要對未來趨勢做判斷。哪一種方法最適合？", "o": ["德爾菲法", "指定唱反調", "名義群體法", "腦力激盪"]}], "es": ["用加權評分表比較你正在考慮的三個選項（打工、選課、租屋或買手機），自己訂準則和權重並算出總分，再改變一個權重看結果會不會變。", "回想一個你後悔的決定（選課、買東西、打工），說明當時用了哪一種捷思或偏誤，如果重來，你會多做哪一步？", "你們分組報告討論時，怎麼避免「大家都說好，其實沒人想清楚」？用團體迷思的觀念，提出至少兩種具體做法。", "你有沒有一件「已經投入很多、卻越來越不值得」的事（一門課、一段社團、一個遊戲）？用沉沒成本和承諾升高分析，並說明你會怎麼決定。"]};</script>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>服務的內涵：課後習題</title>
+<link rel="stylesheet" href="../../answer/assets/app.css">
+<link rel="stylesheet" href="../assets/quiz.css">
+</head>
+<body>
+<header><div class="wrap">
+  <span class="tag" id="type">課後習題</span>
+  <div class="meta" id="meta">服務業管理｜第 2 章　服務的內涵</div>
+  <h1 id="title">服務的內涵：課後習題</h1>
+</div></header>
+<main class="wrap">
+<form id="f" novalidate>
+  <div class="card">
+    <div class="row">
+      <label class="f" for="sid" id="sid-l"></label>
+      <input type="text" id="sid" autocomplete="off" maxlength="20">
+      <div class="msg" id="sid-msg"></div>
+    </div>
+    <div class="row">
+      <label class="f" for="name" id="name-l"></label>
+      <input type="text" id="name" autocomplete="name" maxlength="30">
+      <div class="msg" id="name-msg"></div>
+    </div>
+  </div>
+  <div id="qs"></div>
+  <button class="primary" type="submit" id="send"></button>
+  <div class="hint" id="hint" style="text-align:center;margin-top:8px"></div>
+  <div class="fallback" id="fallback">
+    <p style="margin:0 0 8px" id="fallback-t"></p>
+    <button class="ghost" type="button" id="openForm"></button>
+  </div>
+</form>
+<div class="card done" id="done" hidden>
+  <div class="ok">✓</div>
+  <h2 id="done-h"></h2>
+  <div class="time" id="when"></div>
+  <div class="who" id="who"></div>
+  <div class="mine" id="mine"></div>
+  <p class="hint" style="margin-top:12px" id="shot"></p>
+  <button class="ghost" type="button" id="again"></button>
+</div>
+<div class="foot" id="foot"></div>
+</main>
+<script>window.QUIZ={"key": "svc-02", "lang": "zh", "meta": "服務業管理｜第 2 章　服務的內涵", "title": "服務的內涵：課後習題", "course": "服務業管理", "unitLabel": "QZ-SVC-02｜服務業管理 第 2 章　服務的內涵｜課後習題", "mc": [{"q": "服務之花中，花心代表什麼？", "o": ["核心服務", "服務人員", "服務價格", "附加服務"]}, {"q": "依 Grönroos（1984），「服務人員的態度、等候的感受」屬於哪一種品質？", "o": ["技術品質", "基本品質", "魅力品質", "功能品質"]}, {"q": "狩野模型中，「有了是應該的，沒有會很不滿」是哪一種品質？", "o": ["一元品質", "基本品質", "魅力品質", "無差異品質"]}, {"q": "服務金三角中，「讓員工做得到」屬於哪一條邊？", "o": ["外部行銷", "內部行銷", "互動行銷", "社群行銷"]}, {"q": "服務包中，餐點、紙巾、收據屬於哪一項？", "o": ["隱含服務", "支援設施", "輔助物品", "資訊"]}, {"q": "店員一直推銷加點，顧客反而不滿。依完整版狩野模型，這屬於哪一種品質？", "o": ["一元品質", "魅力品質", "無差異品質", "反向品質"]}, {"q": "服務概念要先說清楚哪三件事？", "o": ["替誰、解決什麼、怎麼做", "研發、生產、銷售", "價格、通路、促銷方式", "成本、利潤、經營規模"]}, {"q": "每家火鍋店的肉片和湯底差不多，顧客常靠什麼分辨哪家比較好？", "o": ["店名", "核心服務", "價格標籤", "附加服務"]}, {"q": "看牙醫時你很難判斷補牙技術，但記得醫師有沒有先解釋、問你會不會痛。依 Grönroos，這說明什麼？", "o": ["顧客都很懂醫療", "用功能品質推論技術品質", "牙醫只需要技術好", "技術品質完全不重要"]}, {"q": "同樣等了十分鐘，在喜歡的店覺得「生意好嘛」，在不熟的店覺得「效率差」。依本章，主要原因是？", "o": ["不熟的店服務比較差", "企業形象像一層濾鏡", "顧客的心情一定不同", "兩家店等候時間不同"]}, {"q": "十幾年前餐廳有免費 Wi-Fi 是驚喜，現在沒有反而被抱怨。依狩野模型，這代表什麼？", "o": ["基本品質會變成魅力品質", "Wi-Fi 是反向品質", "顧客的期待不會改變", "魅力品質會變成基本品質"]}, {"q": "麗思卡爾頓讓每位員工都能直接替客人解決問題，主要在強化服務金三角的哪一部分？", "o": ["公司的財務報表", "供應商的管理", "授權第一線兌現承諾", "外部廣告的曝光"]}, {"q": "Shostack（1977）以航空公司為例，提醒什麼？", "o": ["不能直接套用商品行銷", "飛機是最重要的核心", "服務完全沒有有形元素", "航空公司只賣座位"]}, {"q": "狩野模型用一正一反兩個問題判斷類型，為什麼同一份問卷問不同族群結果會不同？", "o": ["問卷設計一定有錯", "大家都在亂填", "狩野模型只能問一次", "同一要素，客群不同類型就不同"]}, {"q": "一家早餐店想加十項附加服務吸引客人。依本章，最需要小心什麼？", "o": ["花瓣都有成本，不是人人需要", "花瓣越多一定越好", "核心服務可以不管", "顧客一定全都喜歡"]}, {"q": "手搖飲店長在想要不要讓店員自己決定重做一杯飲料。依本章，最合理的思考是？", "o": ["一律不准店員自己決定", "一律讓店員無限制重做", "太寬被占便宜，太緊客人等", "這和服務品質無關"]}, {"q": "一家店一直用形象好來掩蓋服務出錯。依本章，最可能的結果是？", "o": ["形象像存款，會被用完", "出錯會讓形象越來越好", "形象好就永遠不怕出錯", "顧客永遠不會發現"]}, {"q": "等位時免費做指甲剛推出時讓人驚訝，後來大家都習慣了。依本章，業者最該做什麼？", "o": ["把這項服務取消", "持續找下個驚喜給對的人", "繼續把它當成主要賣點", "把價格調高"]}, {"q": "同樣賣書，一家主打便宜和快，一家主打空間與選書。依本章，造成差異的根本是什麼？", "o": ["書的種類不同", "店員人數不同", "服務概念不同", "店面大小不同"]}, {"q": "一家火鍋店做顧客調查，發現店門口的裝飾旗有沒有，顧客都沒感覺。依完整版狩野模型，業者最合理的做法是？", "o": ["把預算全部投進裝飾", "每天更換更大的旗子", "不必在這上面多花錢", "把旗子當主打宣傳"]}], "es": ["選一家你常去的店（手搖飲、早餐店、超商、補習班），畫出它的服務之花：花心和至少四片花瓣，並圈出讓你一直回去的那一片，說明為什麼。", "用服務包的五項（支援設施、輔助物品、資訊、外顯服務、隱含服務）拆解你家巷口的早餐店，並指出哪一項最需要改善。", "回想一次你很滿意或很不滿意的服務經驗，分別說明它的技術品質和功能品質，並討論哪一個對你下次要不要再去影響比較大。", "替剛才那家店想一個新的魅力品質，說明它對哪一種客人可能是驚喜、對哪一種客人可能沒感覺甚至反感，以及大概要花多少成本。"]};</script>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

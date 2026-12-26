@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>外部環境：課後習題</title>
+<link rel="stylesheet" href="../../answer/assets/app.css">
+<link rel="stylesheet" href="../assets/quiz.css">
+</head>
+<body>
+<header><div class="wrap">
+  <span class="tag" id="type">課後習題</span>
+  <div class="meta" id="meta">管理學｜第 4 章　外部環境</div>
+  <h1 id="title">外部環境：課後習題</h1>
+</div></header>
+<main class="wrap">
+<form id="f" novalidate>
+  <div class="card">
+    <div class="row">
+      <label class="f" for="sid" id="sid-l"></label>
+      <input type="text" id="sid" autocomplete="off" maxlength="20">
+      <div class="msg" id="sid-msg"></div>
+    </div>
+    <div class="row">
+      <label class="f" for="name" id="name-l"></label>
+      <input type="text" id="name" autocomplete="name" maxlength="30">
+      <div class="msg" id="name-msg"></div>
+    </div>
+  </div>
+  <div id="qs"></div>
+  <button class="primary" type="submit" id="send"></button>
+  <div class="hint" id="hint" style="text-align:center;margin-top:8px"></div>
+  <div class="fallback" id="fallback">
+    <p style="margin:0 0 8px" id="fallback-t"></p>
+    <button class="ghost" type="button" id="openForm"></button>
+  </div>
+</form>
+<div class="card done" id="done" hidden>
+  <div class="ok">✓</div>
+  <h2 id="done-h"></h2>
+  <div class="time" id="when"></div>
+  <div class="who" id="who"></div>
+  <div class="mine" id="mine"></div>
+  <p class="hint" style="margin-top:12px" id="shot"></p>
+  <button class="ghost" type="button" id="again"></button>
+</div>
+<div class="foot" id="foot"></div>
+</main>
+<script>window.QUIZ={"key": "mgt-04", "lang": "zh", "meta": "管理學｜第 4 章　外部環境", "title": "外部環境：課後習題", "course": "管理學", "unitLabel": "QZ-MGT-04｜管理學 第 4 章　外部環境｜課後習題", "mc": [{"q": "PESTEL 屬於哪一層環境？", "o": ["內部環境", "一般環境", "個人環境", "任務環境"]}, {"q": "下列哪一個屬於任務環境？", "o": ["人口老化", "利率", "科技趨勢", "供應商"]}, {"q": "依本章，「找工作容不容易」可以從哪一個經濟指標看出？", "o": ["物價指數", "匯率", "利率", "失業率"]}, {"q": "Drucker 說企業的目的是什麼？", "o": ["擴大規模", "壓低成本", "創造顧客", "打敗對手"]}, {"q": "依 Pfeffer 與 Salancik（1978），你越依賴某家公司，會怎樣？", "o": ["你的成本一定降低", "雙方都沒有影響", "你對他的影響力越大", "他對你的影響力越大"]}, {"q": "依 Duncan（1972），環境不確定性用哪兩個面向分類？", "o": ["簡單或複雜、穩定或動態", "賺錢或虧錢、快或慢", "大或小、新或舊", "國內或國外、公營或民營"]}, {"q": "2025 年底台灣 65 歲以上人口占比超過 20%，屬於 PESTEL 的哪一面？", "o": ["科技", "法律", "社會", "政治"]}, {"q": "新台幣對日圓升值，對下列誰最有利？", "o": ["在台灣賣東西給日本客的店", "把產品賣到日本的工廠", "去日本玩的人", "日本來台的觀光客"]}, {"q": "一家飲料品牌最怕被超商下架。依本章，主要原因是？", "o": ["超商不收任何費用", "超商是重要通路，影響力大", "超商一定比較便宜", "下架後顧客會自己找上門"]}, {"q": "同一家速食店在不同國家的菜單不一樣，最主要反映什麼？", "o": ["各國飲食與文化不同", "總部管理鬆散", "速食店不重視品牌一致", "各國物價完全相同"]}, {"q": "為什麼說「PESTEL 每格填滿就是做好分析」是誤解？", "o": ["重點是挑出最可能影響你的兩三格", "PESTEL 只能填一格", "填得越多分數越高", "外部環境不重要"]}, {"q": "本章把社會文化比喻成慢慢漲的潮水，科技比喻成什麼？", "o": ["固定的堤防", "突然來的浪", "平靜的湖", "乾掉的河"]}, {"q": "台積電陸續到美國、日本設廠，最主要回應 PESTEL 的哪一面？", "o": ["環境", "政治", "科技", "社會"]}, {"q": "利率上升，最直接影響企業的什麼？", "o": ["顧客的宗教信仰", "產品的顏色設計", "借錢擴廠的成本變高", "員工的出勤率"]}, {"q": "一家便當店六成生意來自一間公司，對方要求每個便當降十元。依資源依賴理論，老闆最好的長期做法是？", "o": ["把價格調得更高", "立刻答應所有要求", "多找客戶，降低依賴", "拒絕並結束合作"]}, {"q": "開了四十年的麵店和賣手機殼的網拍，依 Duncan 的架構，誰更需要經常注意外部環境？", "o": ["網拍，環境動態又複雜", "老麵店，因為歷史比較久", "兩者完全一樣", "都不需要注意"]}, {"q": "有人說「外部環境是大公司才需要研究的事」。依本章，最好的反駁是？", "o": ["小店不受任何環境影響", "大公司不需要分析環境", "環境分析只適合政府", "小店更脆弱"]}, {"q": "學校附近影印店遇到「隔壁新開二十四小時自助影印」和「學生改用平板看講義」。依本章，兩件事分別屬於哪一層？", "o": ["前者任務環境，後者一般環境", "兩者都是一般環境", "兩者都是任務環境", "前者一般環境，後者任務環境"]}, {"q": "一家手搖飲店預先多存一筆預備金、多找一家茶葉供應商。這屬於哪一種因應方式？", "o": ["早偵測", "找夥伴", "合併對方", "留緩衝"]}, {"q": "資源依賴理論有什麼限制？", "o": ["完全無法解釋任何現象", "較少談主動創造", "只能分析一般環境", "只適用於政府機關"]}], "es": ["挑一個你關心的產業（長照、外送、手搖飲都可以），填寫 PESTEL 六個面向，圈出最要緊的一格，並說明為什麼。", "把你打工或常去的一家店放進 Duncan 的四格（簡單／複雜 × 穩定／動態），說明理由，並建議它多久該檢視一次外部環境。", "如果你開一家手搖飲店，最擔心外面的哪一個變化？說明它屬於哪一層環境，並用留緩衝、早偵測、找夥伴提出你的防護計畫。", "想一想你自己生活中最依賴的人或東西（例如一份打工、一個平台、一位同學），用資源依賴理論分析這種依賴的風險，並提出降低依賴的做法。"]};</script>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

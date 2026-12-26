@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>服務人員：課後習題</title>
+<link rel="stylesheet" href="../../answer/assets/app.css">
+<link rel="stylesheet" href="../assets/quiz.css">
+</head>
+<body>
+<header><div class="wrap">
+  <span class="tag" id="type">課後習題</span>
+  <div class="meta" id="meta">服務業管理｜第 9 章　服務人員</div>
+  <h1 id="title">服務人員：課後習題</h1>
+</div></header>
+<main class="wrap">
+<form id="f" novalidate>
+  <div class="card">
+    <div class="row">
+      <label class="f" for="sid" id="sid-l"></label>
+      <input type="text" id="sid" autocomplete="off" maxlength="20">
+      <div class="msg" id="sid-msg"></div>
+    </div>
+    <div class="row">
+      <label class="f" for="name" id="name-l"></label>
+      <input type="text" id="name" autocomplete="name" maxlength="30">
+      <div class="msg" id="name-msg"></div>
+    </div>
+  </div>
+  <div id="qs"></div>
+  <button class="primary" type="submit" id="send"></button>
+  <div class="hint" id="hint" style="text-align:center;margin-top:8px"></div>
+  <div class="fallback" id="fallback">
+    <p style="margin:0 0 8px" id="fallback-t"></p>
+    <button class="ghost" type="button" id="openForm"></button>
+  </div>
+</form>
+<div class="card done" id="done" hidden>
+  <div class="ok">✓</div>
+  <h2 id="done-h"></h2>
+  <div class="time" id="when"></div>
+  <div class="who" id="who"></div>
+  <div class="mine" id="mine"></div>
+  <p class="hint" style="margin-top:12px" id="shot"></p>
+  <button class="ghost" type="button" id="again"></button>
+</div>
+<div class="foot" id="foot"></div>
+</main>
+<script>window.QUIZ={"key": "svc-09", "lang": "zh", "meta": "服務業管理｜第 9 章　服務人員", "title": "服務人員：課後習題", "course": "服務業管理", "unitLabel": "QZ-SVC-09｜服務業管理 第 9 章　服務人員｜課後習題", "mc": [{"q": "依 Hochschild（1983），心裡不開心、臉上裝笑，叫什麼？", "o": ["情緒耗竭", "深層扮演", "表層扮演", "服務性向"]}, {"q": "站在公司和顧客之間、兩邊的話都要翻譯的第一線員工，被稱為什麼？", "o": ["中階主管", "跨界者", "後台人員", "內部顧客"]}, {"q": "依 Berry（1981）的內部行銷，誰是公司的「內部顧客」？", "o": ["股東", "員工", "供應商", "政府"]}, {"q": "倒金字塔的組織圖中，最上面是誰？", "o": ["顧客", "中階主管", "高階主管", "股東"]}, {"q": "Maslach 與 Jackson（1981）描述職業倦怠的三個面向不包括哪一項？", "o": ["對人冷淡", "成就感變低", "薪水太低", "情緒耗竭"]}, {"q": "新加坡航空的空服員大約要受訓多久？", "o": ["大約一週", "大約一天", "大約三年", "約四個月"]}, {"q": "依 Heskett 等人的服務利潤鏈，鏈的起點是什麼？", "o": ["內部服務品質", "顧客的忠誠度", "營收成長的幅度", "廣告預算的多寡"]}, {"q": "為什麼長期的表層扮演對員工不好？", "o": ["內外不一，容易疲憊麻木", "表層扮演比較費力", "主管會加薪", "顧客都比較喜歡"]}, {"q": "外場催餐，內場說「你沒看到我在忙嗎」。這屬於哪一種衝突？", "o": ["員工和顧客", "顧客和顧客", "員工和公司", "員工和員工"]}, {"q": "顧客不滿退貨規定，卻對櫃檯人員發脾氣。這屬於哪一種衝突？", "o": ["顧客和顧客", "員工自己的角色衝突", "員工和員工", "顧客和公司"]}, {"q": "飲料店店長面試打工生，依本章，比較值得問的是什麼？", "o": ["你會不會搖飲料", "你家住多遠", "看得出服務性向的情境題", "你的學校成績"]}, {"q": "派克魚市的員工被當成持續的競爭優勢，依資源基礎觀點，主要是因為什麼？", "o": ["魚的價格比較便宜", "店面的位置最好", "默契和文化難以模仿", "員工的人數最多"]}, {"q": "Schneider 等人研究銀行分行發現什麼？", "o": ["顧客只在乎利率", "員工的服務氣候影響顧客", "員工的感受顧客完全看不到", "分行越大服務越好"]}, {"q": "第一次走進高級珠寶店，不知道該怎麼表現。這屬於哪一種衝突？", "o": ["員工和公司的衝突", "顧客自己的角色衝突", "顧客和顧客的衝突", "員工和員工的衝突"]}, {"q": "2018 年 499 元吃到飽方案讓門市大排長龍，門市員工夾在現場顧客和公司之間。依本章，這最能說明什麼？", "o": ["跨界者面對兩個老闆的困境", "顧客們都不講道理", "員工的工作態度不好", "公司的方案太便宜"]}, {"q": "一家店新人排最累的班、沒人教、做錯就罵，結果新人很快離職，老顧客每次都遇到不熟流程的人。依本章，這反映什麼？", "o": ["只要多招人就好", "怎麼待員工，最後繞回顧客", "新人抗壓性不夠", "老顧客要求太高"]}, {"q": "一家公司主管常說「我們很重視服務」，但尖峰時從不支援，員工也覺得排班不公平。依本章，最可能的結果是？", "o": ["顧客完全感受不到差別", "員工一定會主動幫客人", "服務品質會自動提升", "氣候不好，員工不多做"]}, {"q": "一位店員剛被客人無理地罵了一頓，下一位客人馬上就到。依本章，公司可以做的支持是什麼？", "o": ["要求店員立刻笑著服務", "扣店員的薪水", "當作沒發生", "主管出面，讓員工喘口氣"]}, {"q": "一家店資深員工定的規矩只對新人嚴格，沒人能質疑。依本章，最大的問題是？", "o": ["新人就該多吃苦", "資深員工能力一定比較強", "規矩是為某些人方便", "規矩越多服務越好"]}, {"q": "一家手搖飲店做錯甜度，店員心裡委屈還是說「馬上幫您換」。依本章，最能減少長期耗竭的做法是？", "o": ["深層扮演加上旁人支持", "一直表層扮演到下班", "把錯推給內場", "不理會客人的抱怨"]}], "es": ["回想你打工、社團或系學會的第一個月：怎麼被訓練、被排班？遇到委屈時有沒有人支持？那裡的規矩是為了顧客還是為了某些人方便？並說明這讓你更想留還是更想走。", "被客人無理地罵了一頓，下一位客人馬上就到，你會怎麼調整？分別從個人能做的和公司該提供的支持兩方面說明。", "你是一家飲料店店長，設計三個面試問題來看出應徵者的服務性向，並說明每一題想看出什麼。", "你打工時最常遇到哪一種衝突（員工自己、員工和公司、員工和員工、員工和顧客、顧客和公司、顧客和顧客）？描述一次經驗，並提出一個制度上的改善方法。"]};</script>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

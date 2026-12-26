@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>組織控制：課後習題</title>
+<link rel="stylesheet" href="../../answer/assets/app.css">
+<link rel="stylesheet" href="../assets/quiz.css">
+</head>
+<body>
+<header><div class="wrap">
+  <span class="tag" id="type">課後習題</span>
+  <div class="meta" id="meta">管理學｜第 13 章　組織控制</div>
+  <h1 id="title">組織控制：課後習題</h1>
+</div></header>
+<main class="wrap">
+<form id="f" novalidate>
+  <div class="card">
+    <div class="row">
+      <label class="f" for="sid" id="sid-l"></label>
+      <input type="text" id="sid" autocomplete="off" maxlength="20">
+      <div class="msg" id="sid-msg"></div>
+    </div>
+    <div class="row">
+      <label class="f" for="name" id="name-l"></label>
+      <input type="text" id="name" autocomplete="name" maxlength="30">
+      <div class="msg" id="name-msg"></div>
+    </div>
+  </div>
+  <div id="qs"></div>
+  <button class="primary" type="submit" id="send"></button>
+  <div class="hint" id="hint" style="text-align:center;margin-top:8px"></div>
+  <div class="fallback" id="fallback">
+    <p style="margin:0 0 8px" id="fallback-t"></p>
+    <button class="ghost" type="button" id="openForm"></button>
+  </div>
+</form>
+<div class="card done" id="done" hidden>
+  <div class="ok">✓</div>
+  <h2 id="done-h"></h2>
+  <div class="time" id="when"></div>
+  <div class="who" id="who"></div>
+  <div class="mine" id="mine"></div>
+  <p class="hint" style="margin-top:12px" id="shot"></p>
+  <button class="ghost" type="button" id="again"></button>
+</div>
+<div class="foot" id="foot"></div>
+</main>
+<script>window.QUIZ={"key": "mgt-13", "lang": "zh", "meta": "管理學｜第 13 章　組織控制", "title": "組織控制：課後習題", "course": "管理學", "unitLabel": "QZ-MGT-13｜管理學 第 13 章　組織控制｜課後習題", "mc": [{"q": "控制程序的第一步是什麼？", "o": ["採取行動", "衡量實際", "比較差距", "訂指標"]}, {"q": "依 Ouchi（1979），靠共同價值觀、沒人盯也會做對的事，是哪一種控制？", "o": ["文化控制", "產出控制", "行為控制", "預算控制"]}, {"q": "選課前先看課綱和學長姐的評價，屬於哪一種控制時點？", "o": ["事前控制", "事後控制", "即時控制", "預算控制"]}, {"q": "Kaplan 與 Norton（1992）平衡計分卡的四個構面不包括哪一項？", "o": ["財務", "競爭者", "學習與成長", "顧客"]}, {"q": "第一線人員自己組小組找出身邊的品質問題並改善，叫什麼？", "o": ["六標準差", "ISO 9000", "品管圈", "預算控制"]}, {"q": "Kerr（1975）的著名文章指出什麼問題？", "o": ["預算永遠不夠", "員工都會偷懶", "控制越多越好", "獎勵 A 卻期待 B"]}, {"q": "社團先決定每項活動可以用多少錢，活動後再比較實際花了多少。這是哪一種控制工具？", "o": ["文化控制", "走動式管理", "預算控制", "品管圈"]}, {"q": "醫院要確保護理師每次給藥都正確，最主要靠哪一種控制？", "o": ["行為控制", "產出控制", "文化控制", "事後控制"]}, {"q": "業務團隊只看業績有沒有達標，過程很有彈性。這是哪一種控制？", "o": ["行為控制", "文化控制", "事前控制", "產出控制"]}, {"q": "為什麼說只看財務數字就像開車只看後照鏡？", "o": ["財務比顧客更重要", "財務是落後指標", "後照鏡最重要", "財務數字都是錯的"]}, {"q": "客服中心的 KPI 只有「每通電話平均幾分鐘講完」，最可能發生什麼？", "o": ["通話時間變長", "員工更願意多聊", "急著掛電話，問題沒解決", "客戶滿意度一定提高"]}, {"q": "依本章，事前控制的主要難處是什麼？", "o": ["成本最高", "只能用在財務", "要靠準確的預測", "完全沒有效果"]}, {"q": "全面品質管理（TQM）的核心主張是什麼？", "o": ["品質不重要", "品質是全公司每個人的責任", "品質靠最後檢驗就好", "品質只是品管部門的事"]}, {"q": "高階主管比較常用哪一種方式控制？", "o": ["親自檢查每張單據", "完全不控制", "每分鐘盯現場作業", "看季度或年度的產出"]}, {"q": "你訂了一個月花 8,000 元的生活費，月中發現已經花了 6,000 元。依控制程序，最好的下一步是？", "o": ["找原因並修正", "直接借錢補", "等月底再看", "不管它"]}, {"q": "老師說希望大家多思考、提出看法，評分卻只看頁數和格式，結果大家交的都很厚、內容差不多。這最符合什麼？", "o": ["事前控制", "平衡計分卡", "獎勵 A 卻期待 B", "文化控制"]}, {"q": "富國銀行為了衝交叉銷售，員工開出大量客戶沒申請的帳戶。依本章，最根本的問題是？", "o": ["只看數字的獎勵制度", "客戶要求太多", "員工天生不誠實", "銀行業本來就這樣"]}, {"q": "一家補習班只看招生人數，為了衝人數一直打折。依平衡計分卡，最該加看什麼？", "o": ["教室的數量", "成績、推薦、師資流動", "廣告的曝光次數", "只要看營收就好"]}, {"q": "分組報告哪一種評分方式最容易讓人搭便車？", "o": ["依個人負責部分評分", "全組同一個分數", "每人各自上台報告", "組員互評加個人報告"]}, {"q": "一家公司控制得太多太細，員工凡事照規定、不敢多想一步。依本章，好的控制應該是什麼樣子？", "o": ["把每個步驟都盯緊", "規定越多越好", "只看最後結果", "及早看見差距並調整"]}], "es": ["用控制的四個步驟，規劃你這個月的生活費管理：訂什麼指標、怎麼量、多久比一次、超支時怎麼修正。", "替你打工的店或常去的店設計一張平衡計分卡，四個構面各訂兩個指標，並說明它們怎麼接回店的策略。", "想一個你遇過「獎勵 A 卻期待 B」的例子（課堂評分、打工獎金、社團制度），說明大家實際怎麼做，並重新設計制度。", "你想讓期末成績拿到八十分，請分別設計事前、即時、事後三種控制的做法，並說明哪一種對你最有用。"]};</script>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

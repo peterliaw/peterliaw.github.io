@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>激勵：課後習題</title>
+<link rel="stylesheet" href="../../answer/assets/app.css">
+<link rel="stylesheet" href="../assets/quiz.css">
+</head>
+<body>
+<header><div class="wrap">
+  <span class="tag" id="type">課後習題</span>
+  <div class="meta" id="meta">管理學｜第 11 章　激勵</div>
+  <h1 id="title">激勵：課後習題</h1>
+</div></header>
+<main class="wrap">
+<form id="f" novalidate>
+  <div class="card">
+    <div class="row">
+      <label class="f" for="sid" id="sid-l"></label>
+      <input type="text" id="sid" autocomplete="off" maxlength="20">
+      <div class="msg" id="sid-msg"></div>
+    </div>
+    <div class="row">
+      <label class="f" for="name" id="name-l"></label>
+      <input type="text" id="name" autocomplete="name" maxlength="30">
+      <div class="msg" id="name-msg"></div>
+    </div>
+  </div>
+  <div id="qs"></div>
+  <button class="primary" type="submit" id="send"></button>
+  <div class="hint" id="hint" style="text-align:center;margin-top:8px"></div>
+  <div class="fallback" id="fallback">
+    <p style="margin:0 0 8px" id="fallback-t"></p>
+    <button class="ghost" type="button" id="openForm"></button>
+  </div>
+</form>
+<div class="card done" id="done" hidden>
+  <div class="ok">✓</div>
+  <h2 id="done-h"></h2>
+  <div class="time" id="when"></div>
+  <div class="who" id="who"></div>
+  <div class="mine" id="mine"></div>
+  <p class="hint" style="margin-top:12px" id="shot"></p>
+  <button class="ghost" type="button" id="again"></button>
+</div>
+<div class="foot" id="foot"></div>
+</main>
+<script>window.QUIZ={"key": "mgt-11", "lang": "zh", "meta": "管理學｜第 11 章　激勵", "title": "激勵：課後習題", "course": "管理學", "unitLabel": "QZ-MGT-11｜管理學 第 11 章　激勵｜課後習題", "mc": [{"q": "動機和激勵的差別是什麼？", "o": ["動機是自己想做，激勵是主管讓人想做", "動機只和錢有關", "兩者完全一樣", "激勵是自己想做，動機是主管給的"]}, {"q": "Alderfer（1969）的 ERG 理論，三種需求是什麼？", "o": ["生理、安全、尊重", "生存、關係、成長", "成就、權力、親和", "期望、工具性、價值"]}, {"q": "McClelland 的三需求理論中，「喜歡影響別人、主導局面」是哪一種需求？", "o": ["親和需求", "成就需求", "權力需求", "生存需求"]}, {"q": "依 Herzberg（1959）的雙因子理論，下列哪一個屬於保健因子？", "o": ["被肯定", "薪水", "工作有意思", "成就感"]}, {"q": "Vroom（1964）期望理論的三個要素是什麼？", "o": ["付出、所得、比較", "生存、關係、成長", "正增強、負增強、處罰", "期望、工具性、價值"]}, {"q": "增強理論是哪一位學者的操作制約？", "o": ["Adams", "Skinner", "Maslow", "Herzberg"]}, {"q": "Adams（1963）的公平理論認為，人覺得公不公平主要看什麼？", "o": ["主管的心情", "自己拿到的絕對金額", "和別人的付出所得比較", "公司的營收"]}, {"q": "一位員工升遷一直沒輪到他，開始天天計較加班費。依 ERG 理論，最好的解釋是？", "o": ["他的成長需求已經滿足", "成長受挫，退回生存需求", "他天生愛計較", "他想換部門"]}, {"q": "教室冷氣壞了、組員遲到會讓人很煩，但修好冷氣不會讓人想拚。這最符合哪一個理論？", "o": ["期望理論", "增強理論", "公平理論", "雙因子理論"]}, {"q": "依 Hackman 與 Oldham（1976），「從頭做到尾，看得到成果」是工作特性的哪一項？", "o": ["完整性", "自主性", "技能多樣", "回饋"]}, {"q": "「這週作業都準時交，下週就免交學習單」屬於哪一種增強？", "o": ["正增強", "消弱", "負增強", "處罰"]}, {"q": "同學在群組一直發無關的貼圖，大家都不回應，後來他就不發了。這屬於什麼？", "o": ["正增強", "消弱", "負增強", "處罰"]}, {"q": "依增強理論，獎勵什麼時候給最有效？", "o": ["一年之後再給", "行為之前先給", "隨便什麼時候都一樣", "行為之後越快越好"]}, {"q": "給一位高親和需求的員工「一個人負責的高難度專案」當獎勵，最可能的問題是？", "o": ["重視關係，未必當成獎勵", "他一定會很開心", "他的成就需求最高", "他會要求升官"]}, {"q": "平均八十五分有獎學金。阿哲統計怎麼念都念不起來，所以不多念書。依期望理論，他卡在哪裡？", "o": ["公平", "工具性", "價值", "期望"]}, {"q": "同一個獎學金，阿凱根本不缺這筆錢，所以也不多念書。依期望理論，他卡在哪裡？", "o": ["增強", "期望", "價值", "工具性"]}, {"q": "期末報告你做了一半投影片，最後全組同分。依公平理論，你最可能出現什麼反應？", "o": ["完全不在意", "一定更努力", "要求別人多拿分", "少做一點或要求調分"]}, {"q": "一位主管認為員工都要盯才會做，結果員工真的變得被動、只做最低限度。依 McGregor，最好的解讀是？", "o": ["主管的看法塑造了表現", "盯得越緊表現越好", "Y 理論不存在", "員工天生就是 X 型"]}, {"q": "Herzberg 的研究對象是 203 位工程師和會計師。用在打工學生身上，最需要注意什麼？", "o": ["對很多人來說薪水本身就是激勵", "打工學生不需要激勵", "研究對象完全沒有代表性問題", "成就感對所有人都沒用"]}, {"q": "一家公司說表現好會加薪，但過去三年從沒兌現，員工也不再努力。依期望理論，卡在哪裡？", "o": ["消弱", "期望", "工具性", "價值"]}], "es": ["回想你最認真投入的一份工作、社團或作業，用雙因子理論分析哪些是保健因子、哪些是激勵因子，並說明是什麼讓你想拚。", "用期望理論分析一個你沒有努力去爭取的目標（獎學金、證照、比賽），找出卡在期望、工具性還是價值，並提出改善方法。", "期末報告做最多的人和做最少的人拿一樣的分數，用公平理論分析各組員可能的反應，並設計一個讓大家覺得公平的評分方式。", "如果你是打工店店長，想讓工讀生更準時、更主動，請用增強理論設計至少三種做法（正增強、負增強、消弱或處罰），並說明各自的風險。"]};</script>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

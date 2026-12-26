@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>規劃：課後習題</title>
+<link rel="stylesheet" href="../../answer/assets/app.css">
+<link rel="stylesheet" href="../assets/quiz.css">
+</head>
+<body>
+<header><div class="wrap">
+  <span class="tag" id="type">課後習題</span>
+  <div class="meta" id="meta">管理學｜第 6 章　規劃</div>
+  <h1 id="title">規劃：課後習題</h1>
+</div></header>
+<main class="wrap">
+<form id="f" novalidate>
+  <div class="card">
+    <div class="row">
+      <label class="f" for="sid" id="sid-l"></label>
+      <input type="text" id="sid" autocomplete="off" maxlength="20">
+      <div class="msg" id="sid-msg"></div>
+    </div>
+    <div class="row">
+      <label class="f" for="name" id="name-l"></label>
+      <input type="text" id="name" autocomplete="name" maxlength="30">
+      <div class="msg" id="name-msg"></div>
+    </div>
+  </div>
+  <div id="qs"></div>
+  <button class="primary" type="submit" id="send"></button>
+  <div class="hint" id="hint" style="text-align:center;margin-top:8px"></div>
+  <div class="fallback" id="fallback">
+    <p style="margin:0 0 8px" id="fallback-t"></p>
+    <button class="ghost" type="button" id="openForm"></button>
+  </div>
+</form>
+<div class="card done" id="done" hidden>
+  <div class="ok">✓</div>
+  <h2 id="done-h"></h2>
+  <div class="time" id="when"></div>
+  <div class="who" id="who"></div>
+  <div class="mine" id="mine"></div>
+  <p class="hint" style="margin-top:12px" id="shot"></p>
+  <button class="ghost" type="button" id="again"></button>
+</div>
+<div class="foot" id="foot"></div>
+</main>
+<script>window.QUIZ={"key": "mgt-06", "lang": "zh", "meta": "管理學｜第 6 章　規劃", "title": "規劃：課後習題", "course": "管理學", "unitLabel": "QZ-MGT-06｜管理學 第 6 章　規劃｜課後習題", "mc": [{"q": "規劃和計畫的差別是什麼？", "o": ["計畫是過程，規劃是結果", "規劃只適合大公司", "兩者完全一樣", "規劃是過程，計畫是結果"]}, {"q": "依本章，「問題」的定義是什麼？", "o": ["主管交代的工作", "任何讓人不開心的事", "別人犯的錯", "現況和目標之間的差距"]}, {"q": "依 Locke 與 Latham（2002）的目標設定理論，什麼樣的目標最能推人往前走？", "o": ["越多越好", "越難越好、做不到也沒關係", "具體、有點難、看得到進度", "模糊、簡單、不用回饋"]}, {"q": "目標管理（MBO）是誰提出的？", "o": ["Collins", "Taylor", "Simon", "Drucker"]}, {"q": "SMART 中的「M」代表什麼？", "o": ["最大化", "有動機", "可行動", "可衡量"]}, {"q": "高階主管決定要不要到國外設廠，屬於哪一個層級的規劃？", "o": ["策略性", "作業性", "功能性", "臨時性"]}, {"q": "計畫謬誤指的是什麼？", "o": ["不應該做計畫", "計畫寫太多頁", "估時間太樂觀", "計畫一定會失敗"]}, {"q": "小明說他的問題是「每天都很累」。依本章，這比較像什麼？", "o": ["已經訂好的目標", "症狀，要先問目標", "真正的問題", "一個可行方案"]}, {"q": "為什麼說只有一個方案的規劃等於沒有規劃？", "o": ["一個方案一定是錯的", "方案越多越好", "沒有比較就無從判斷", "規劃不需要方案"]}, {"q": "「每週二、四晚上在圖書館讀兩小時統計，期中考到七十分」比「多讀點書」好，主要好在哪？", "o": ["具體、可衡量、有期限", "比較有彈性", "不需要太努力", "比較簡單一點"]}, {"q": "業務只衝業績、不管客戶滿意。這反映目標的哪一種副作用？", "o": ["目標沒有期限", "目標太簡單", "只看數字", "目標太少"]}, {"q": "業務想要交期快，生產想要排程穩。依本章，管理者該怎麼看？", "o": ["一定是業務錯", "回到公司整體目標", "各做各的就好", "一定是生產錯"]}, {"q": "Collins 與 Hansen（2011）說的「二十英里行軍」指的是什麼？", "o": ["景氣壞時暫停一切", "每天走二十英里運動", "好壞都穩定前進", "景氣好時全力衝刺"]}, {"q": "依本章，計畫最大的價值在哪裡？", "o": ["讓主管不用思考", "出事時知道怎麼調整", "讓文件看起來完整", "保證完全照做"]}, {"q": "大學生預估畢業論文要 34 天，實際花了 55 天。依本章，下次估時間最好怎麼做？", "o": ["照這次的感覺估就好", "參考過去再加緩衝", "直接拖到最後一週", "估得更樂觀一點"]}, {"q": "一位學生每天固定讀一小時準備期末考，另一位最後三天熬夜，結果中間感冒一次計畫就垮了。這最能說明什麼？", "o": ["穩定加緩衝較能應變", "熬夜效率一定比較高", "感冒只是運氣不好", "兩種方法結果一樣"]}, {"q": "一門課導入目標管理，結果大家只敢訂容易達成的目標。依本章，這屬於什麼問題？", "o": ["目標太難", "目標管理一定成功", "沒有訂期限", "目標管理的常見陷阱"]}, {"q": "一家公司作業層面做得很好，但策略方向錯了。依本章，最好的形容是？", "o": ["朝錯的方向走得比較快", "作業比策略重要", "策略可以事後再補", "一定會成功"]}, {"q": "「這學期要多運動」改寫成「每週兩次慢跑 30 分鐘，期中考前檢查一次」。依 SMART，還可以補哪一項讓目標更有意義？", "o": ["改成不用量時間", "說明為什麼要做", "刪掉檢查時間", "把次數改成每天三次"]}, {"q": "多留緩衝（現金、存糧、人力）也有限制。依本章，主要是什麼？", "o": ["留太多也是浪費", "緩衝永遠不夠", "緩衝會讓計畫失敗", "緩衝只適合大公司"]}], "es": ["把你這學期的一個目標用 SMART 五項改寫，並寫出上次類似的事實際花了多久、這次留多少緩衝。", "把「大學四年」當成一家公司，寫出策略性、功能性、作業性三個層級的規劃各是什麼，並說明三者怎麼連在一起。", "你們班要辦一場畢業旅行，用規劃的五個步驟寫出流程，並至少準備兩個方案加上「什麼都不做」的比較。", "如果這門課用目標管理，師生要一起訂哪些目標？各怎麼追蹤？說明可能遇到的陷阱和避免方法。"]};</script>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

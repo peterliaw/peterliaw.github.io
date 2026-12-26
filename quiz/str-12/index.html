@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>策略執行：課後習題</title>
+<link rel="stylesheet" href="../../answer/assets/app.css">
+<link rel="stylesheet" href="../assets/quiz.css">
+</head>
+<body>
+<header><div class="wrap">
+  <span class="tag" id="type">課後習題</span>
+  <div class="meta" id="meta">策略管理｜第 12 章　策略執行</div>
+  <h1 id="title">策略執行：課後習題</h1>
+</div></header>
+<main class="wrap">
+<form id="f" novalidate>
+  <div class="card">
+    <div class="row">
+      <label class="f" for="sid" id="sid-l"></label>
+      <input type="text" id="sid" autocomplete="off" maxlength="20">
+      <div class="msg" id="sid-msg"></div>
+    </div>
+    <div class="row">
+      <label class="f" for="name" id="name-l"></label>
+      <input type="text" id="name" autocomplete="name" maxlength="30">
+      <div class="msg" id="name-msg"></div>
+    </div>
+  </div>
+  <div id="qs"></div>
+  <button class="primary" type="submit" id="send"></button>
+  <div class="hint" id="hint" style="text-align:center;margin-top:8px"></div>
+  <div class="fallback" id="fallback">
+    <p style="margin:0 0 8px" id="fallback-t"></p>
+    <button class="ghost" type="button" id="openForm"></button>
+  </div>
+</form>
+<div class="card done" id="done" hidden>
+  <div class="ok">✓</div>
+  <h2 id="done-h"></h2>
+  <div class="time" id="when"></div>
+  <div class="who" id="who"></div>
+  <div class="mine" id="mine"></div>
+  <p class="hint" style="margin-top:12px" id="shot"></p>
+  <button class="ghost" type="button" id="again"></button>
+</div>
+<div class="foot" id="foot"></div>
+</main>
+<script>window.QUIZ={"key": "str-12", "lang": "zh", "meta": "策略管理｜第 12 章　策略執行", "title": "策略執行：課後習題", "course": "策略管理", "unitLabel": "QZ-STR-12｜策略管理 第 12 章　策略執行｜課後習題", "mc": [{"q": "Neilson 等人的調查發現，策略執行做得好的組織，排第一的特質是什麼？", "o": ["主管每天開會檢討", "獎金制度非常優渥", "員工清楚哪些決定歸自己", "組織圖畫得非常完整"]}, {"q": "麥肯錫 7S 架構的中心是哪一項？", "o": ["公司的策略", "組織的結構", "管理的制度", "共同價值觀"]}, {"q": "矩陣結構最典型的缺點是什麼？", "o": ["雙重主管，權力衝突多", "沒有人對產品負責", "各國各做各的", "對外部夥伴控制力弱"]}, {"q": "Chandler（1962）的主要結論是什麼？", "o": ["策略跟著結構走", "結構和策略無關", "結構跟著策略走", "結構越複雜越好"]}, {"q": "用標準作業流程與檢查表確保員工照策略做，屬於哪一種控制？", "o": ["財務控制", "行為控制", "文化控制", "產出控制"]}, {"q": "Brickley 等人的「三腳凳」是哪三隻腳？", "o": ["策略、結構、組織文化", "顧客、員工、股東", "成本、品質、速度", "決策權、績效評估、獎酬"]}, {"q": "Hammer 與 Champy 的「再造工程」強調什麼？", "o": ["從顧客觀點根本重新設計流程", "把所有流程委外", "每年小幅修改既有流程", "增加流程的審核層級"]}, {"q": "一家公司策略推不動，第一個動作就是改組織圖。依 Galbraith，最可能的結果是？", "o": ["策略會自動被執行", "所有部門的衝突會消失", "只改組織圖，行為沒變", "員工的行為會立刻跟著改變"]}, {"q": "Beer 與 Eisenstat 所說的「沉默殺手」為什麼很少被公開討論？", "o": ["員工都不知道這些問題", "這些問題其實都很容易解決", "每一項都牽涉到高層自己", "法律禁止公開討論"]}, {"q": "一家走成本領導的連鎖速食，依本章最適合哪一種結構方向？", "o": ["以地區為主的在地化事業部", "簡單扁平的功能別，重視標準化", "高度分權、雙重報告的矩陣", "各店完全自主的網絡結構"]}, {"q": "Mintzberg 的五種組態中，醫院和大學屬於哪一種？", "o": ["事業部", "機械式官僚", "簡單結構", "專業官僚"]}, {"q": "Simons 的四種控制槓桿中，「明確規定不能做的事」屬於哪一種？", "o": ["診斷式控制", "信念系統", "互動式控制", "邊界系統"]}, {"q": "組織部門分得越細，越需要整合機制。下列哪一個整合程度最高、成本也最高？", "o": ["矩陣", "直接接觸", "聯絡人", "任務小組"]}, {"q": "Kaplan 與 Norton 的策略地圖，四個構面由下往上的順序是？", "o": ["顧客、財務、學習成長、內部流程", "內部流程、學習成長、財務、顧客", "財務、顧客、內部流程、學習成長", "學習成長、內部流程、顧客、財務"]}, {"q": "連鎖餐廳總部決定配方和供應商，卻只用分店獲利評估店長、獎金跟獲利走。最可能發生什麼事？", "o": ["總部和分店的衝突會消失", "店長可能偷換食材或怪總部", "分店獲利一定會提升", "店長會更嚴格遵守總部標準"]}, {"q": "一家醫院的管理部門要求所有醫師照同一套表單和指標工作，引起強烈反彈。用 Mintzberg 的組態，最好的解釋是？", "o": ["用機械式方法管專業組織", "醫師都不願意接受任何管理", "醫院應該改成簡單結構", "表單設計得不夠詳細"]}, {"q": "一家公司規定員工照流程做，卻只用業績發獎金。依本章，這最可能帶來什麼問題？", "o": ["員工會更願意照流程做", "行為控制和產出控制打架", "文化控制會自然形成", "控制系統變得更一致"]}, {"q": "一位執行長把互動式控制用在所有大小事，親自參與每個專案。依 Simons，最可能的副作用是？", "o": ["邊界系統變得更清楚", "什麼都管，扼殺自主性", "高層的時間變得更充裕", "創新會因此大幅增加"]}, {"q": "一家企業從單一本業走向相關多角化。依本章的策略與結構對照，結構上最需要補強的是什麼？", "o": ["多事業部之間的整合機制", "改成單一功能別結構", "把所有決策集中到執行長", "取消所有功能部門"]}, {"q": "一位同學說：「控制越嚴，品質越穩定，所以規定越多越好。」依本章，最恰當的回應是？", "o": ["應該完全取消控制制度", "控制和品質沒有任何關係", "控制要守底線也留學習空間", "沒錯，控制越嚴越好"]}], "es": ["想一個你待過的組織（公司、社團、系學會），它的三腳凳（決策權、績效評估、獎酬）哪一隻腳最短？描述這造成的行為問題，並提出一個讓三隻腳一致的改法。", "你身邊有哪個流程（學校選課、醫院看病、銀行辦事、租屋）最需要「打掉重做」而不是小修小補？請從使用者的觀點重新設計，並說明需要哪些部門配合。", "用麥肯錫 7S 檢查一個你熟悉的組織最近一次推不動的改革：哪幾個要素跟改革方向相反？如果你是負責人，會先動哪一個，為什麼？", "你被派去管理一家連鎖手搖飲的新分店。請說明哪些事你認為該由總部決定、哪些該留給分店自己判斷，以及總部應該用什麼指標評估你。"]};</script>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

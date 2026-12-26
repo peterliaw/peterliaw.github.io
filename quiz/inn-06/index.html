@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>最小可行產品與原型：課後習題</title>
+<link rel="stylesheet" href="../../answer/assets/app.css">
+<link rel="stylesheet" href="../assets/quiz.css">
+</head>
+<body>
+<header><div class="wrap">
+  <span class="tag" id="type">課後習題</span>
+  <div class="meta" id="meta">創新創業管理｜第 6 章　最小可行產品與原型</div>
+  <h1 id="title">最小可行產品與原型：課後習題</h1>
+</div></header>
+<main class="wrap">
+<form id="f" novalidate>
+  <div class="card">
+    <div class="row">
+      <label class="f" for="sid" id="sid-l"></label>
+      <input type="text" id="sid" autocomplete="off" maxlength="20">
+      <div class="msg" id="sid-msg"></div>
+    </div>
+    <div class="row">
+      <label class="f" for="name" id="name-l"></label>
+      <input type="text" id="name" autocomplete="name" maxlength="30">
+      <div class="msg" id="name-msg"></div>
+    </div>
+  </div>
+  <div id="qs"></div>
+  <button class="primary" type="submit" id="send"></button>
+  <div class="hint" id="hint" style="text-align:center;margin-top:8px"></div>
+  <div class="fallback" id="fallback">
+    <p style="margin:0 0 8px" id="fallback-t"></p>
+    <button class="ghost" type="button" id="openForm"></button>
+  </div>
+</form>
+<div class="card done" id="done" hidden>
+  <div class="ok">✓</div>
+  <h2 id="done-h"></h2>
+  <div class="time" id="when"></div>
+  <div class="who" id="who"></div>
+  <div class="mine" id="mine"></div>
+  <p class="hint" style="margin-top:12px" id="shot"></p>
+  <button class="ghost" type="button" id="again"></button>
+</div>
+<div class="foot" id="foot"></div>
+</main>
+<script>window.QUIZ={"key": "inn-06", "lang": "zh", "meta": "創新創業管理｜第 6 章　最小可行產品與原型", "title": "最小可行產品與原型：課後習題", "course": "創新創業管理", "unitLabel": "QZ-INN-06｜創新創業管理 第 6 章　最小可行產品與原型｜課後習題", "mc": [{"q": "依 Ries，最小可行產品的目的是什麼？", "o": ["上市", "省錢", "學習", "募資"]}, {"q": "原型、最小可行產品、第一版產品中，哪一個主要用來開始銷售、累積營收？", "o": ["三者都一樣", "原型", "最小可行產品", "第一版產品"]}, {"q": "Zappos 創辦人一開始怎麼驗證大家願不願意在網路上買鞋？", "o": ["先開一家實體店", "先蓋一座大型倉庫", "拍店裡的鞋上網代購", "先做大量市場問卷"]}, {"q": "原型「魔法效果」原則指的是什麼？", "o": ["互動可以靠人工在背後操作", "原型一定要用最新科技", "原型要給所有人都看過", "原型一定要做得很漂亮"]}, {"q": "Houde 與 Hill 認為原型可以回答哪三類問題？", "o": ["市場、對手、顧客群", "角色、外觀與感覺、實作", "成本、品質、速度", "價格、通路、促銷"]}, {"q": "依 Thomke（2003），創新的速度和品質取決於什麼？", "o": ["做實驗的能力", "研發預算的大小", "員工人數的多寡", "專利數量的多少"]}, {"q": "擬真度越高的原型，通常會怎樣？", "o": ["越不需要使用者測試", "成本越高、花的時間越久", "一定越容易被顧客接受", "成本越低、做得越快"]}, {"q": "為什麼不建議把第一版產品當成最小可行產品？", "o": ["花太多資源在不需驗證處", "兩者的顧客完全相同", "第一版產品一定賣不出去", "最小可行產品不能收錢"]}, {"q": "MVP 做得太粗糙，顧客說「不好用」。依本章，最需要小心什麼？", "o": ["顧客一定是對的", "粗糙一定比精緻好", "分不清是沒需求還是太粗糙", "應該馬上放棄點子"]}, {"q": "想驗證「上班族願意每月付費訂健康便當」，下列哪一種方式最好？", "o": ["直接開一家店", "請朋友試吃評分", "發一份網路問卷", "預購或人工代勞"]}, {"q": "Airbnb 在舊金山公寓擺三張氣墊床，主要在驗證什麼？", "o": ["大家願不願意住陌生人家", "網站技術能不能擴大", "舊金山的房租高不高", "氣墊床到底好不好睡"]}, {"q": "想知道「大家會在什麼情境用它」，最便宜的原型是什麼？", "o": ["放上預購頁面看訂單", "只做出最難的那一個功能", "可以點擊的完整操作畫面", "沒有功能的模型，帶著走幾週"]}, {"q": "十分鐘快速原型測試時，使用者卡住了。依本章，下一步該先判斷什麼？", "o": ["要不要換一組使用者", "原型不清楚還是點子有問題", "原型是不是不夠漂亮", "使用者是不是不夠聰明"]}, {"q": "使用情境模擬的三段框架是什麼？", "o": ["發現、評估、利用機會", "使用前、使用中、使用後", "問題、解法、收益模式", "建構、衡量、學習循環"]}, {"q": "棉花糖挑戰中，幼稚園小朋友常比商學院學生表現好。依本章，主要原因是？", "o": ["他們分工比較清楚", "他們的手比較巧", "早放上棉花糖、一直試", "他們比較會畫設計圖"]}, {"q": "你想測「大家要不要這個服務」，卻用了一個介面很難用的原型，結果大家都說不要。依本章，問題在哪？", "o": ["原型的擬真度太低沒關係", "應該改測價格", "大家真的不需要這個服務", "反應來自不打算測的部分"]}, {"q": "一個硬體新創想知道核心技術做不做得到。依本章，最好的原型是？", "o": ["先拍一支產品宣傳影片", "只做最難的那一個功能", "先做出精美的外殼模型", "把所有畫面畫出來讓人點"]}, {"q": "一家新創做完產品才發現沒人要，錢和時間都花掉了。依本章，這屬於什麼？", "o": ["正常的研發流程", "經過設計的小規模失敗", "一次成功的實驗結果", "沒有設計過的失敗"]}, {"q": "同一個錯誤在紙上原型階段發現，和產品上市後才發現，差別最大的是什麼？", "o": ["錯誤的性質不同", "發現的人不同", "修改成本差很多", "兩者沒有差別"]}, {"q": "Dropbox 先拍示範影片而不是先開發同步技術。依本章，這個決定最適合什麼情況？", "o": ["開發成本高，想先測需求", "同步技術已經完全做好", "市場上已經有很多人在用", "團隊不擅長拍攝影片"]}], "es": ["用紙畫出一個讓研究生預約指導教授時間的 App 三個畫面，請同學用手指點點看、你在旁邊換紙不解釋，記下對方卡住的地方，並說明這個紙原型回答了哪一類問題、回答不了哪些。", "你想推出一個社區二手家具代賣服務，請設計一個人工代勞的 MVP：說明顧客看到的樣子、背後實際怎麼操作，以及要驗證的假設是什麼。", "畫一段使用者旅程（使用前、使用中、使用後），主角是你身邊會用某項新服務的人（例如長輩用叫車 App），並指出哪一段最難想像、你打算怎麼補足了解。", "回想一次你做事「做完才發現方向錯了」的經驗（報告、活動、打工），用及早失敗與越晚越貴的觀念說明，如果重來你會怎麼設計一個便宜的早期測試。"]};</script>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

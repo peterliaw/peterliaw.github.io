@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>管理概論：課後習題</title>
+<link rel="stylesheet" href="../../answer/assets/app.css">
+<link rel="stylesheet" href="../assets/quiz.css">
+</head>
+<body>
+<header><div class="wrap">
+  <span class="tag" id="type">課後習題</span>
+  <div class="meta" id="meta">管理學｜第 1 章　管理概論</div>
+  <h1 id="title">管理概論：課後習題</h1>
+</div></header>
+<main class="wrap">
+<form id="f" novalidate>
+  <div class="card">
+    <div class="row">
+      <label class="f" for="sid" id="sid-l"></label>
+      <input type="text" id="sid" autocomplete="off" maxlength="20">
+      <div class="msg" id="sid-msg"></div>
+    </div>
+    <div class="row">
+      <label class="f" for="name" id="name-l"></label>
+      <input type="text" id="name" autocomplete="name" maxlength="30">
+      <div class="msg" id="name-msg"></div>
+    </div>
+  </div>
+  <div id="qs"></div>
+  <button class="primary" type="submit" id="send"></button>
+  <div class="hint" id="hint" style="text-align:center;margin-top:8px"></div>
+  <div class="fallback" id="fallback">
+    <p style="margin:0 0 8px" id="fallback-t"></p>
+    <button class="ghost" type="button" id="openForm"></button>
+  </div>
+</form>
+<div class="card done" id="done" hidden>
+  <div class="ok">✓</div>
+  <h2 id="done-h"></h2>
+  <div class="time" id="when"></div>
+  <div class="who" id="who"></div>
+  <div class="mine" id="mine"></div>
+  <p class="hint" style="margin-top:12px" id="shot"></p>
+  <button class="ghost" type="button" id="again"></button>
+</div>
+<div class="foot" id="foot"></div>
+</main>
+<script>window.QUIZ={"key": "mgt-01", "lang": "zh", "meta": "管理學｜第 1 章　管理概論", "title": "管理概論：課後習題", "course": "管理學", "unitLabel": "QZ-MGT-01｜管理學 第 1 章　管理概論｜課後習題", "mc": [{"q": "「做對的事」指的是管理的哪一個目標？", "o": ["控制", "效能", "分工", "效率"]}, {"q": "下列哪一個不屬於現代教科書歸納的四個管理功能？", "o": ["規劃", "生產", "控制", "領導"]}, {"q": "依 Mintzberg（1973），主管的十種角色分成哪三組？", "o": ["基層、中階、高階", "技術、人際、概念", "規劃、組織、控制", "人際、資訊、決策"]}, {"q": "依 Katz（1955），哪一種能力越到高層越重要？", "o": ["體力", "技術能力", "概念能力", "打字能力"]}, {"q": "區經理、部門經理屬於哪一個管理層級？", "o": ["基層", "中階", "高階", "董事會"]}, {"q": "社團、球隊、學校都算組織嗎？", "o": ["不算，只有公司才是組織", "算，都是分工合作的群體", "只有賺錢的才算", "只有學校算"]}, {"q": "費堯（Fayol）原本歸納了幾項管理功能？", "o": ["十項", "三項", "兩項", "五項"]}, {"q": "期末考考微積分，你卻花一整晚把英文單字背得很熟。這最缺什麼？", "o": ["效率", "人際能力", "效能", "技術能力"]}, {"q": "便利商店在同一區密集開店，物流車一趟可以送更多家，又更貼近顧客。這說明什麼？", "o": ["同時提升效率與效能", "只提升效率", "兩者都下降", "只提升效能"]}, {"q": "系學會辦迎新宿營，出發前一週檢查進度，發現遊覽車還沒訂。這屬於哪一個管理功能？", "o": ["控制", "領導", "組織", "規劃"]}, {"q": "手搖飲店長中午把總部「明天珍珠限量」的公告轉告大家，扮演哪一個角色？", "o": ["危機處理者", "談判者", "傳播者", "代表人物"]}, {"q": "研究發現主管能連續半小時不被打擾的機會很少。這說明主管的工作有什麼特性？", "o": ["零碎、常被打斷", "時間充裕、可以慢慢做", "只需要坐著思考", "大多是一個人獨自工作"]}, {"q": "「定策略、建組織、布人力、置系統」中的「置系統」，最接近哪一個管理功能？", "o": ["控制", "領導", "生產", "規劃"]}, {"q": "哪一種能力在基層、中階、高階都差不多重要？", "o": ["概念能力", "財務能力", "技術能力", "人際能力"]}, {"q": "最會揉麵的師傅升為店長，第一個月常忍不住自己跳下去做，結果訂單、排班都卡住。依本章，他最缺什麼？", "o": ["揉麵的技術", "更好的設備", "更多的工作時間", "交辦工作、看懂全局"]}, {"q": "一組同學分工很快、每次都提早交報告，但老師說內容沒回答題目。依本章，最好的評語是？", "o": ["有效能但沒效率", "效率和效能都低", "有效率但沒效能", "效率和效能都高"]}, {"q": "手搖飲店長晚上遇到兩位工讀生都想排週末，需要協調誰上班。依 Mintzberg，這主要屬於哪一組角色？", "o": ["技術角色", "決策角色", "資訊角色", "人際角色"]}, {"q": "有人說「最會做事的人最適合當主管」。依本章，最主要的問題是什麼？", "o": ["做事和管理完全一樣", "主管不需要任何專業", "最會做事的人都不想升遷", "需要的能力不同"]}, {"q": "Mintzberg 的十種角色是從大企業執行長觀察來的。用在一家小飲料店店長身上，最需要注意什麼？", "o": ["角色數量會變成二十種", "店長一定扮演全部十種", "基層不一定碰到每種角色", "完全不適用於小店"]}, {"q": "有人說主管的工作就是下命令。依本章，最好的反駁是什麼？", "o": ["主管多半在溝通協調", "主管什麼都不用做", "主管都在處理文件", "主管只要做技術工作"]}], "es": ["用你最近一次分組報告，說明你們的效率和效能各如何，放進四格中的哪一格？如果重來一次，你會先改哪一項？", "選一個你參與過的活動（迎新、社團成果展、打工），用規劃、組織、領導、控制四個功能，各寫出一件當時主管或幹部做的事，並指出哪一個功能做得最不好。", "回想你上一次帶人的那一天（分組、社團或打工），列出你做的三件事，說明各屬於 Mintzberg 的哪一個角色，你最擅長哪一組？", "如果你打工的店要從資深員工中升一位當店長，你會建議看哪些能力？用 Katz 的三種能力說明，並提出一個讓新店長順利上手的做法。"]};</script>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>領導：課後習題</title>
+<link rel="stylesheet" href="../../answer/assets/app.css">
+<link rel="stylesheet" href="../assets/quiz.css">
+</head>
+<body>
+<header><div class="wrap">
+  <span class="tag" id="type">課後習題</span>
+  <div class="meta" id="meta">管理學｜第 10 章　領導</div>
+  <h1 id="title">領導：課後習題</h1>
+</div></header>
+<main class="wrap">
+<form id="f" novalidate>
+  <div class="card">
+    <div class="row">
+      <label class="f" for="sid" id="sid-l"></label>
+      <input type="text" id="sid" autocomplete="off" maxlength="20">
+      <div class="msg" id="sid-msg"></div>
+    </div>
+    <div class="row">
+      <label class="f" for="name" id="name-l"></label>
+      <input type="text" id="name" autocomplete="name" maxlength="30">
+      <div class="msg" id="name-msg"></div>
+    </div>
+  </div>
+  <div id="qs"></div>
+  <button class="primary" type="submit" id="send"></button>
+  <div class="hint" id="hint" style="text-align:center;margin-top:8px"></div>
+  <div class="fallback" id="fallback">
+    <p style="margin:0 0 8px" id="fallback-t"></p>
+    <button class="ghost" type="button" id="openForm"></button>
+  </div>
+</form>
+<div class="card done" id="done" hidden>
+  <div class="ok">✓</div>
+  <h2 id="done-h"></h2>
+  <div class="time" id="when"></div>
+  <div class="who" id="who"></div>
+  <div class="mine" id="mine"></div>
+  <p class="hint" style="margin-top:12px" id="shot"></p>
+  <button class="ghost" type="button" id="again"></button>
+</div>
+<div class="foot" id="foot"></div>
+</main>
+<script>window.QUIZ={"key": "mgt-10", "lang": "zh", "meta": "管理學｜第 10 章　領導", "title": "領導：課後習題", "course": "管理學", "unitLabel": "QZ-MGT-10｜管理學 第 10 章　領導｜課後習題", "mc": [{"q": "依 French 與 Raven（1959），因為懂別人不懂的專業而產生的權力是哪一種？", "o": ["獎賞權", "法定權", "專家權", "強制權"]}, {"q": "個人魅力讓人想跟隨，屬於哪一種權力？", "o": ["法定權", "參考權", "獎賞權", "強制權"]}, {"q": "俄亥俄州立大學研究找到的兩個領導面向是什麼？", "o": ["主動結構與體恤", "權力與魅力", "交易與轉換", "生產導向與成本導向"]}, {"q": "管理方格中，關心工作和關心人都高的是哪一型？", "o": ["鄉村俱樂部型（1,9）", "任務型（9,1）", "無為型（1,1）", "團隊型（9,9）"]}, {"q": "依蓋洛普調查，員工投入程度的差異至少有多少來自直屬主管？", "o": ["三成", "九成五", "一成", "七成"]}, {"q": "情境領導中，部屬能力和意願都高時，適合哪一種方式？", "o": ["告知", "授權", "推銷", "參與"]}, {"q": "「你做到，我給你」屬於哪一種領導？", "o": ["無為型", "魅力型", "轉換型", "交易型"]}, {"q": "為什麼只靠強制權的主管，常常帶不久？", "o": ["部屬一定會升官", "怕被罰，主管不在就鬆懈", "強制權是違法的", "強制權比參考權大"]}, {"q": "特質觀點被批評後，研究者轉而問什麼問題？", "o": ["領導者長得怎樣", "領導者年紀多大", "領導者做了什麼", "領導者出身哪裡"]}, {"q": "一位店長很在乎營業額、不太關心員工，大家都很累。依管理方格，最像哪一型？", "o": ["中庸型", "任務型", "鄉村俱樂部型", "團隊型"]}, {"q": "依 House（1971）的路徑—目標理論，部屬不清楚要做什麼時，領導者應該怎麼做？", "o": ["給明確指示", "讓他自己摸索", "多給休假", "設更高目標"]}, {"q": "依 Fiedler 的權變模式，影響情境是否有利最大的因素是什麼？", "o": ["領導者的年資", "辦公室大小", "公司營收", "和部屬的關係"]}, {"q": "Bass 認為交易型和轉換型領導的關係是什麼？", "o": ["交易型一定比較好", "只能選一種", "轉換型已經過時", "兩者可以並用"]}, {"q": "行為觀點帶來的好消息是什麼？", "o": ["領導和管理完全一樣", "領導者都是天生的", "領導可以學", "只有高層需要領導"]}, {"q": "飲料店剛進來的新人和做了一年的老手，店長用同一種帶法。依本章，最可能的結果是？", "o": ["一定有一個人不舒服", "老手會學得更快", "新人會直接升職", "兩個人都會很滿意"]}, {"q": "系學會器材組的組員做了一學期，會做但有點倦怠。依情境領導，最適合哪一種方式？", "o": ["告知：直接下指令", "推銷：說明理由說服他", "參與：一起討論、給支持", "授權：完全交給他"]}, {"q": "新上任的系學會會長，大家不熟、活動又沒前例、會長也沒什麼獎懲權。依 Fiedler，比較適合哪一種領導者？", "o": ["任務導向，因為情境非常不利", "關係導向，因為情境中等", "完全不需要領導", "授權型，因為大家都很熟"]}, {"q": "志工隊隊長說「出席滿十次給服務證明」，結果大家剛好做滿十次就不來了。依本章，換成哪一種做法比較可能讓大家多做？", "o": ["改用強制權處罰", "讓大家看到服務的意義", "取消服務證明", "把次數改成二十次"]}, {"q": "轉換型領導有什麼限制？", "o": ["部屬一定會離職", "只適合例行工作", "願景錯了會一起衝錯", "完全沒有效果"]}, {"q": "一家公司遇到困難，主管要求員工共體時艱，自己卻照領高額獎金。依本章，最缺的是什麼？", "o": ["領導者自己也承擔", "更清楚的願景", "更高的業績目標", "更多的強制權"]}], "es": ["分組報告時，大家最願意聽誰的？用五種權力來源分析那位同學的影響力來自哪裡，並說明你自己可以培養哪一種。", "你打工或社團遇過的主管，比較像管理方格的哪一型？舉例說明，並建議他怎麼往團隊型（9,9）調整。", "如果你是系學會器材組長，組裡有一位新人、一位倦怠的組員和一位老手，請用情境領導分別說明你會怎麼帶。", "想一個你想推動的志工或社團活動，分別寫出交易型和轉換型的帶法，並說明你會怎麼把兩者並用。"]};</script>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

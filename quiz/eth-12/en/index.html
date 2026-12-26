@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Data Ethics: Practice Questions</title>
+<link rel="stylesheet" href="../../../answer/assets/app.css">
+<link rel="stylesheet" href="../../assets/quiz.css">
+</head>
+<body>
+<header><div class="wrap">
+  <span class="tag" id="type">Practice Questions</span>
+  <div class="meta" id="meta">Business Ethics | Unit 12: Data Ethics</div>
+  <h1 id="title">Data Ethics: Practice Questions</h1>
+</div></header>
+<main class="wrap">
+<form id="f" novalidate>
+  <div class="card">
+    <div class="row">
+      <label class="f" for="sid" id="sid-l"></label>
+      <input type="text" id="sid" autocomplete="off" maxlength="20">
+      <div class="msg" id="sid-msg"></div>
+    </div>
+    <div class="row">
+      <label class="f" for="name" id="name-l"></label>
+      <input type="text" id="name" autocomplete="name" maxlength="30">
+      <div class="msg" id="name-msg"></div>
+    </div>
+  </div>
+  <div id="qs"></div>
+  <button class="primary" type="submit" id="send"></button>
+  <div class="hint" id="hint" style="text-align:center;margin-top:8px"></div>
+  <div class="fallback" id="fallback">
+    <p style="margin:0 0 8px" id="fallback-t"></p>
+    <button class="ghost" type="button" id="openForm"></button>
+  </div>
+</form>
+<div class="card done" id="done" hidden>
+  <div class="ok">✓</div>
+  <h2 id="done-h"></h2>
+  <div class="time" id="when"></div>
+  <div class="who" id="who"></div>
+  <div class="mine" id="mine"></div>
+  <p class="hint" style="margin-top:12px" id="shot"></p>
+  <button class="ghost" type="button" id="again"></button>
+</div>
+<div class="foot" id="foot"></div>
+</main>
+<script>window.QUIZ={"key": "eth-12-en", "lang": "en", "meta": "Business Ethics | Unit 12: Data Ethics", "title": "Data Ethics: Practice Questions", "course": "企業倫理", "unitLabel": "QZ-ETH-12｜企業倫理 第 12 章　數據倫理｜課後習題［英文版］", "mc": [{"q": "What are Mason's four ethical issues of the information age (PAPA)?", "o": ["Economic, legal, ethical and philanthropic", "Privacy, accuracy, property and accessibility", "Price, quality, service and place", "Pressure, opportunity, rationalization and capability"]}, {"q": "According to Nissenbaum's contextual integrity, what is the key to privacy?", "o": ["Whether data is encrypted; encryption removes privacy issues", "Which country stores it; domestic storage is fine", "Whether data flows match the norms of their original context", "Whether data is public; public data raises no privacy issue"]}, {"q": "What does \"indirect identification\" mean under Taiwan's Personal Data Protection Act?", "o": ["Not identifiable alone, but identifiable when combined", "If there's no name in it, it isn't personal data", "Data on paper isn't personal data", "Only names and ID numbers count as personal data"]}, {"q": "Under the EU AI Act, which risk level does AI used to screen job applicants fall into?", "o": ["Limited risk", "Unacceptable", "Minimal risk", "High risk"]}, {"q": "What is at the core of Zuboff's \"surveillance capitalism\"?", "o": ["Banks checking credit before lending", "Companies tracking staff working hours", "Governments installing cameras everywhere", "Behavior becomes raw material to predict and shape people"]}, {"q": "Before forwarding a health message from a family member, what is the most basic checking habit?", "o": ["Check the source, the original and fact-checkers", "Forward it if the headline is dramatic", "Believe it if many people share it", "Forward it widely as a warning"]}, {"q": "In cyberbullying, what did research find most perpetrators, victims and bystanders do?", "o": ["Stay silent", "Call the police", "Fight back publicly", "Leave all platforms"]}, {"q": "A patient's medical details, told to a doctor, are passed to their employer to decide on promotion. Under contextual integrity, why is this inappropriate?", "o": ["Because the doctor didn't encrypt it", "Because the employer doesn't understand medicine", "The data left the medical context for another use", "Because medical details are public anyway"]}, {"q": "Sweeney found that 87% of Americans can be uniquely identified by birth date, sex and ZIP code. What does this mean for the claim that anonymized data poses no privacy problem?", "o": ["ZIP codes are too broad to be personal data", "A few data points combined can identify someone", "You can only identify someone by name", "Anonymization always fully protects privacy"]}, {"q": "According to Solove, which of these is NOT a reason \"notice and consent\" has become a formality?", "o": ["Future consequences of data use can't be seen", "Terms are too many and too long to read", "Refusing often means not using the service", "Users read every term carefully"]}, {"q": "Amazon's experimental résumé tool, begun in 2014, learned to favor men. What was the main reason?", "o": ["The system was offline and its data outdated", "Engineers deliberately coded it against women", "Women applicants were less capable", "It was trained on mostly male past résumés"]}, {"q": "What three features make ethical problems different when algorithms make decisions?", "o": ["They affect few people, can be reversed anytime and are fully transparent", "They happen only abroad, need no law and never err", "They're invisible, large in scale and no one takes responsibility", "They're fairer, faster and cheaper than people"]}, {"q": "You log in to a personality quiz with a social media account, and a third-party app takes your personal data and stores it on its own servers. Which PAPA issue is mainly involved?", "o": ["Internet addiction: users spending too long on quizzes", "Accessibility: who may use it and for what", "Accuracy: whether quiz results are true", "Property: who owns the quiz's copyright"]}, {"q": "Under the EU AI Act, what level are AI-generated deepfake videos, and what is the main duty?", "o": ["Minimal risk; no rules", "Limited risk; disclose that it's AI-generated", "High risk; human oversight and safety assessments", "Unacceptable; banned outright"]}, {"q": "A convenience store uses members' purchase records to send coupons and to plan restocking, then wants to share them with an insurer to assess customers' health. Under contextual integrity, which judgment fits best?", "o": ["All three are wrong; the store shouldn't use data at all", "All three are fine because the data belongs to the store", "The first two fit; giving it to insurers crosses the line", "If customers clicked agree, all three are fine"]}, {"q": "An app has long terms, requires \"agree\" to use it and later sells data to third parties. Which design best addresses all three of Solove's problems?", "o": ["Clear key points, re-ask on change, allow refusal", "Add an \"I have read\" checkbox beside the button", "Make the terms longer and cover every detail", "Make the agree button bigger and more visible"]}, {"q": "Amazon engineers removed words like \"women's\" but still couldn't guarantee the system wouldn't discriminate, and the team was disbanded. What does this best show?", "o": ["Deleting obvious words fully solves bias", "AI only sees data, so it can't be biased", "Women should leave clubs off their résumés", "Bias can hide in other features"]}, {"q": "An insurer uses AI to set premiums from driving data. Why does the chapter say this is debated and close to high risk?", "o": ["It affects key interests and is hard to appeal", "Because driving data is always inaccurate", "Because insurers legally can't use any data", "Because it's just for fun and affects no one"]}, {"q": "To make predictions more accurate, a company's recommendation system starts designing notifications and interfaces that make users open the app more and buy more readily. In Zuboff's cycle, which step is this, and what is the main ethical concern?", "o": ["Selling; it's just selling data", "Collection; it's just recording data", "Influence; from predicting to changing behavior", "Prediction; it's just guessing preferences"]}, {"q": "A company says, \"The AI decided, not us.\" Using concepts from this chapter and Chapter 4, what is the best response?", "o": ["AI is always fairer, so the company bears no responsibility", "It shifts blame to the system; the firm is still responsible", "If the result is legal, no explanation is needed", "If a vendor built the AI, the company isn't responsible"]}], "es": ["Pick an app you use often and check it with this chapter's three questions: where would users expect their data to be used? Would they agree if they understood the terms? Can they still use it if they refuse? If you were its product manager, what would you change?", "A fitness app's running routes are used to show your own progress, to compete with friends and to be sold to real estate agents to guess where you live. Which uses fit the context and which cross the line? Explain with contextual integrity and suggest how the app could protect users.", "Your university wants to use AI to help screen admission applications. Explain at least two risks and, in the spirit of the EU AI Act, design three safeguards the university should put in place.", "When you see someone being mocked in a group chat and screenshots being forwarded, what do you usually do? Answer honestly, and using concepts from this chapter or Chapter 5, propose one action a bystander can realistically take."]};</script>
+<script src="../../assets/quiz.js"></script>
+</body>
+</html>

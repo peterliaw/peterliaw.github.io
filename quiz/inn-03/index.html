@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>顧客探索：課後習題</title>
+<link rel="stylesheet" href="../../answer/assets/app.css">
+<link rel="stylesheet" href="../assets/quiz.css">
+</head>
+<body>
+<header><div class="wrap">
+  <span class="tag" id="type">課後習題</span>
+  <div class="meta" id="meta">創新創業管理｜第 3 章　顧客探索</div>
+  <h1 id="title">顧客探索：課後習題</h1>
+</div></header>
+<main class="wrap">
+<form id="f" novalidate>
+  <div class="card">
+    <div class="row">
+      <label class="f" for="sid" id="sid-l"></label>
+      <input type="text" id="sid" autocomplete="off" maxlength="20">
+      <div class="msg" id="sid-msg"></div>
+    </div>
+    <div class="row">
+      <label class="f" for="name" id="name-l"></label>
+      <input type="text" id="name" autocomplete="name" maxlength="30">
+      <div class="msg" id="name-msg"></div>
+    </div>
+  </div>
+  <div id="qs"></div>
+  <button class="primary" type="submit" id="send"></button>
+  <div class="hint" id="hint" style="text-align:center;margin-top:8px"></div>
+  <div class="fallback" id="fallback">
+    <p style="margin:0 0 8px" id="fallback-t"></p>
+    <button class="ghost" type="button" id="openForm"></button>
+  </div>
+</form>
+<div class="card done" id="done" hidden>
+  <div class="ok">✓</div>
+  <h2 id="done-h"></h2>
+  <div class="time" id="when"></div>
+  <div class="who" id="who"></div>
+  <div class="mine" id="mine"></div>
+  <p class="hint" style="margin-top:12px" id="shot"></p>
+  <button class="ghost" type="button" id="again"></button>
+</div>
+<div class="foot" id="foot"></div>
+</main>
+<script>window.QUIZ={"key": "inn-03", "lang": "zh", "meta": "創新創業管理｜第 3 章　顧客探索", "title": "顧客探索：課後習題", "course": "創新創業管理", "unitLabel": "QZ-INN-03｜創新創業管理 第 3 章　顧客探索｜課後習題", "mc": [{"q": "Blank 顧客開發的第一步是什麼？", "o": ["公司建立", "顧客驗證", "顧客探索", "顧客創造"]}, {"q": "「有困擾，但沒有動力解決，嘴上說想要實際不會買」，屬於哪一種需求？", "o": ["無需求", "剛需", "偽需求", "真需求"]}, {"q": "問題訪談最該問哪一類問題？", "o": ["願意付多少錢", "過去發生的事", "未來會不會買", "對點子的看法"]}, {"q": "依 Griffin 與 Hauser（1993），大約要深入訪談多少人，就能找出某類產品大部分的需求？", "o": ["五位以內", "一千位以上", "一百位以上", "二十到三十位"]}, {"q": "豐田的「三現主義」指的是哪三現？", "o": ["現金、現貨、現價", "現場、現物、現實", "現代、現職、現任", "現在、現況、現象"]}, {"q": "TAM、SAM、SOM 中，「以自己的產能和通路真正能拿到的部分」是哪一個？", "o": ["SOM", "TAM", "SAM", "CAC"]}, {"q": "孩子上才藝課的例子中，付錢的人是誰？", "o": ["孩子", "同學", "老師", "父母"]}, {"q": "下列哪一個訪談問題最不容易得到假答案？", "o": ["如果有這個 App，你會用嗎？", "你覺得這個點子好不好？", "這個功能重要嗎？", "上一次遇到這個問題，你怎麼處理？"]}, {"q": "能把照片印在咖啡拉花上的機器得過獎，卻賣不好。依本章，最可能的原因是？", "o": ["點子新不等於顧客願意付錢", "咖啡店都不用機器", "得獎的產品一定賣不好", "技術做不出來"]}, {"q": "問卷問學生餐廳排隊久不久，多數人說「還好」，現場卻看到很多人轉身離開。這說明什麼？", "o": ["排隊不是問題", "學生都在說謊", "問卷問態度，現場看行為", "問卷這個方法完全沒有用"]}, {"q": "Leonard 與 Rayport 認為顧客常說不出需求，主要原因是？", "o": ["顧客根本不願意配合", "習慣了不便，想不到別的", "顧客都很忙", "顧客不懂產品"]}, {"q": "Airbnb 早期成長停滯時，創辦人親自拜訪紐約房東，發現了什麼問題？", "o": ["網站太慢", "價格太高", "房東都不想出租", "房源照片拍得不好"]}, {"q": "好題目的四個條件中，哪一項不在其中？", "o": ["現有方案不滿意", "剛需", "技術越先進越好", "高頻"]}, {"q": "費米推論的重點是什麼？", "o": ["攤開假設，讓人挑戰", "不需要任何假設", "一定要算得非常精準", "只用官方統計數字"]}, {"q": "一個團隊只訪談了用電子血壓計的病人。依本章，最可能漏掉誰？", "o": ["病人的鄰居", "血壓計的設計師", "製造血壓計的工廠員工", "真正決定買的家屬和醫護"]}, {"q": "Gogoro 原本想找既有機車廠合作換電站，車廠卻有疑慮。依本章，這說明什麼？", "o": ["成敗牽動騎士以外的人", "騎士的意見完全不重要", "換電站沒有需求", "機車廠一定會合作"]}, {"q": "你訪談時對方一直說「這點子很棒，我一定會買」。依本章，最好的下一步是？", "o": ["立刻請他付錢預購", "追問上次怎麼解決、花多少", "結束訪談開始開發", "把他列為核心顧客"]}, {"q": "一個題目剛需、高頻、市場大，但市面上已有讓人很滿意的方案。依本章，最合理的判斷是？", "o": ["回頭檢視，甚至考慮轉向", "價格壓低就能贏", "不需要再做任何驗證", "四項過三項就硬做下去"]}, {"q": "你想知道大家對一個還不存在、開發成本很高的產品有沒有強烈興趣。依本章，哪一種方法最適合？", "o": ["焦點團體", "問題訪談", "示範影片", "使用者研究"]}, {"q": "受訪者回答時語速突然變快、細節過度誇張。依本章，應該怎麼看待？", "o": ["應該立刻結束訪談", "只是線索，要繼續追問", "代表他是真需求", "這代表他一定在說謊"]}], "es": ["兩人一組，以「上一次你為了找餐廳煩惱」為題做五分鐘問題訪談，只問過去的事、不提任何解法。寫下你聽到的一個真正困擾，並說明它和你原本猜的有什麼不同。", "把下列四個壞問題改寫成好問題：你會用這個 App 嗎？你覺得這個點子好嗎？你願意付多少錢？這個功能重要嗎？並各說明為什麼改寫後比較可靠。", "選一個你的創業題目（或家人想做的生意），畫出至少六個利害關係人的同心圓地圖，標出最優先訪談的三位並說明原因。", "用費米推論估算你所在城市一年的寵物美容（或二手教科書、早餐外送）市場規模，攤開每一個假設，並區分 TAM、SAM、SOM。"]};</script>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>
