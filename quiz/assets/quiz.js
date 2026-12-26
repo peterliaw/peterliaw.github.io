@@ -26,7 +26,7 @@
   function el(tag, cls, txt){ var e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; }
   function fmt(s,o){ return s.replace(/\{(\w+)\}/g,function(_,k){ return o[k]; }); }
   document.documentElement.lang = Q.lang === "en" ? "en" : "zh-Hant";
-  document.title = Q.title + L.suffix;
+  document.title = Q.title;
   $("type").textContent = L.tag; $("meta").textContent = Q.meta; $("title").textContent = Q.title;
   ["sid","name"].forEach(function(k){ $(k+"-l").textContent = L[k]; $(k+"-msg").textContent = L[k+"Msg"]; });
   $("send").textContent = L.send; $("hint").textContent = L.hint; $("fallback-t").innerHTML = L.fail;
