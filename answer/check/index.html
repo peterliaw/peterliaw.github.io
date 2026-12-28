@@ -15,6 +15,7 @@
 .st{flex:none;font-size:14px;font-weight:700;border-radius:999px;padding:2px 10px;white-space:nowrap;text-align:right}
 .st.yes{background:#e7f4ea;color:#1d6b35}
 .st.no{background:#f1f2f6;color:var(--mut)}
+.st.lt{background:#fdecea;color:#b3261e}
 .when{display:block;font-size:13px;color:var(--ink);font-weight:400;margin-top:2px}
 h2.cn{color:var(--navy);font-size:18px;margin:0 0 6px}
 input[type=password]{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:6px;padding:10px 12px}
@@ -60,13 +61,13 @@ input[type=password]{width:100%;font:inherit;font-size:16px;border:1px solid var
     zh:{ tag:"課堂作答", h1:"查我的繳交紀錄", sub:"只顯示有沒有交和交的時間，不顯示內容和分數。", sid:"學號", pin:"密碼（4 位數字）", go:"查詢", going:"查詢中…",
          sidMsg:"請填學號", sidBad:"學號只能填英文字母和數字（4 到 15 個字，至少 3 個數字）", pinMsg:"請填老師給你的 4 位數密碼",
          pinBad:"學號或密碼不對，請再確認一次", locked:"密碼錯太多次，先鎖住 15 分鐘。忘記密碼請找老師重設。", remember:"這是我自己的手機，下次不用再輸入",
-         as:"{sid} 的繳交紀錄", swap:"換人", yes:"已交", no:"還沒交", times:"共送出 {n} 次",
+         as:"{sid} 的繳交紀錄", swap:"換人", yes:"已交", late:"已交（遲交）", no:"還沒交", overdue:"還沒交（已過期限）", times:"共送出 {n} 次", due:"期限 {t}", nodue:"未設期限",
          none:"目前沒有你的作答紀錄。", noneCourse:"這門課目前還沒有開放查詢的作答。", net:"現在連不上，請稍後再試。", ch:"第 {n} 章", other:"English",
          foot:"課堂作答｜別人看不到你的作答內容", title:"查我的繳交紀錄" },
     en:{ tag:"Class Answers", h1:"My submissions", sub:"Shows only whether you submitted and when. Answers and scores are not shown.", sid:"Student ID", pin:"Password (4 digits)", go:"Check", going:"Checking…",
          sidMsg:"Please enter your student ID", sidBad:"Use letters and numbers only (4 to 15 characters, at least 3 digits).", pinMsg:"Please enter the 4-digit password from your teacher",
          pinBad:"Student ID or password is incorrect. Please check again.", locked:"Too many wrong tries. Locked for 15 minutes. If you forgot your password, ask your teacher to reset it.", remember:"This is my own phone; remember me",
-         as:"Submissions of {sid}", swap:"Switch", yes:"Submitted", no:"Not yet", times:"{n} submissions",
+         as:"Submissions of {sid}", swap:"Switch", yes:"Submitted", late:"Submitted (late)", no:"Not yet", overdue:"Not yet (past due)", times:"{n} submissions", due:"Due {t}", nodue:"No deadline",
          none:"No submissions yet.", noneCourse:"Nothing is open for checking in this course yet.", net:"Can't connect right now. Please try again later.", ch:"Unit {n}", other:"中文",
          foot:"Class answers | Nobody else can see your answers", title:"My submissions" }
   }[lang];
@@ -102,7 +103,9 @@ input[type=password]{width:100%;font:inherit;font-size:16px;border:1px solid var
         var li = el("li"), u = el("div","u");
         u.appendChild(el("span",null, lang === "en" ? (r.title_en || r.title) : r.title));
         if (r.chapter) u.appendChild(el("small",null, L.ch.replace("{n}", r.chapter)));
-        var done = !!r.submitted_at, s = el("div","st " + (done ? "yes" : "no"), done ? L.yes : L.no);
+        u.appendChild(el("small",null, r.due_at ? L.due.replace("{t}", ANS.fmtTime(r.due_at, lang)) : L.nodue));
+        var done = !!r.submitted_at, past = r.due_at && new Date(r.due_at).getTime() < Date.now();
+        var s = el("div","st " + (done ? (r.late ? "lt" : "yes") : (past ? "lt" : "no")), done ? (r.late ? L.late : L.yes) : (past ? L.overdue : L.no));
         if (done) {
           s.appendChild(el("span","when", ANS.fmtTime(r.submitted_at, lang)));
           if (r.times > 1) s.appendChild(el("span","when", L.times.replace("{n}", r.times)));

@@ -12,6 +12,7 @@
           fail:"<b>這次沒有送出去。</b>請檢查網路後再按一次「送出」。如果還是不行，按下面的按鈕，會打開已經幫你填好的 Google 表單，在那裡按「提交」就可以。",
           open:"打開已填好的表單", closed:"這份作答已經停止收件，有問題請問老師。", many:"這份作答你已經送太多次了，請直接找老師。",
           done:"已收到", at:"送出時間：", times:"（這是你第 {n} 次送出，老師會看最新的一份）",
+          due:"繳交期限：{t}", overdue:"已經過了期限，現在交還是會收，但會標示遲交。", lateDone:"已收到（遲交）", lateNote:"這次送出已經過了繳交期限（{t}），會標示為遲交。",
           shot:"想確認有沒有交，可以隨時到「查我的繳交紀錄」查。", check:"查我的繳交紀錄", again:"修改後再送一次",
           foot:"課堂作答｜答案只有老師看得到", suffix:"｜課堂作答", sep:"｜" },
     en: { sid:"Student ID", sidMsg:"Please enter your student ID", sidBad:"Use letters and numbers only (4 to 15 characters, at least 3 digits). No name needed.",
@@ -23,6 +24,7 @@
           fail:"<b>Your answers were not sent.</b> Check your connection and tap “Submit” again. If it still fails, tap the button below to open a Google Form with your answers filled in, then tap “Submit” there.",
           open:"Open the filled-in form", closed:"This assignment is no longer accepting answers. Please ask your teacher.", many:"You have submitted this too many times. Please talk to your teacher.",
           done:"Received", at:"Submitted at: ", times:"(This is submission no. {n}. Your teacher reads the latest one.)",
+          due:"Due: {t}", overdue:"The deadline has passed. You can still submit, but it will be marked late.", lateDone:"Received (late)", lateNote:"This submission is after the deadline ({t}) and will be marked late.",
           shot:"You can check your submissions any time under “My submissions”.", check:"My submissions", again:"Edit and submit again",
           foot:"Class answers | Only your teacher can read your answers", suffix:" | Class Answers", sep:" | " }
   };
@@ -51,11 +53,23 @@
   card.insertBefore(who, sidRow);
   $("swap").textContent = L.swap;
   var authMsg = el("div","msg",""); authMsg.id = "auth-msg"; card.appendChild(authMsg);
+  var dueLine = el("div","hint",""); dueLine.id = "dueLine"; dueLine.hidden = true; dueLine.style.cssText = "margin-top:8px;font-size:15px;color:var(--ink)";
+  who.appendChild(dueLine);
+  function loadDue(){
+    var t = ANS.getToken(); if (!t) { dueLine.hidden = true; return; }
+    ANS.rpc("ans_s_unit", { p_token: t.token, p_unit: UNIT }).then(function(r){
+      if (!r || !r.due_at) { dueLine.hidden = true; return; }
+      var over = new Date(r.due_at).getTime() < Date.now();
+      dueLine.textContent = L.due.replace("{t}", ANS.fmtTime(r.due_at, A.lang)) + (over ? "　" + L.overdue : "");
+      dueLine.style.color = over ? "var(--err)" : "var(--ink)"; dueLine.hidden = false;
+    }).catch(function(e){ if (e.code === "unauthorized") { ANS.clearToken(); paintWho(); authMsg.textContent = L.expired; authMsg.style.display = "block"; } });
+  }
 
   function paintWho(){
     var t = ANS.getToken();
     who.hidden = !t; sidRow.hidden = !!t; pinRow.hidden = !!t;
     if (t) $("asTxt").textContent = L.as.replace("{sid}", t.sid);
+    if (t) loadDue(); else dueLine.hidden = true;
   }
   $("swap").addEventListener("click", function(){ ANS.clearToken(); $("sid").value = ""; $("pin").value = ""; paintWho(); $("sid").focus(); });
   paintWho();
@@ -115,6 +129,9 @@
   function showDone(r){
     $("when").textContent = L.at + ANS.fmtTime(r.submitted_at, A.lang);
     $("who").textContent = r.sid + L.sep + A.title + (r.times > 1 ? " " + L.times.replace("{n}", r.times) : "");
+    $("done-h").textContent = r.late ? L.lateDone : L.done;
+    var ln = $("lateNote"); if (!ln) { ln = el("p","hint",""); ln.id = "lateNote"; ln.style.cssText = "color:var(--err);font-weight:700;margin-top:10px"; $("who").parentNode.insertBefore(ln, $("who").nextSibling); }
+    ln.textContent = r.late ? L.lateNote.replace("{t}", ANS.fmtTime(r.due_at, A.lang)) : ""; ln.hidden = !r.late;
     $("f").hidden=true; $("done").hidden=false; window.scrollTo(0,0);
   }
   function showAuth(msg){ paintWho(); authMsg.textContent = msg; authMsg.style.display = msg ? "block" : "none"; card.scrollIntoView({behavior:"smooth",block:"center"}); }
