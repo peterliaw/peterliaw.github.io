@@ -90,6 +90,23 @@
     if (/[A-Z][12]\d{8}/.test(s)) hits.push('身分證字號');
     return hits;
   };
+  // 白板顯示名稱：學校課程「115-2｜課名」；其他（企業培訓等）「名稱｜1/15」
+  LB.fmtDate = function (d) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d || ''));
+    return m ? (+m[2]) + '/' + (+m[3]) : '';
+  };
+  LB.boardLabel = function (b) {
+    if (!b) return '';
+    if (b.term) return b.term + '｜' + b.course_name;
+    var d = LB.fmtDate(b.event_date);
+    return d ? b.course_name + '｜' + d : b.course_name;
+  };
+  LB.boardSub = function (b) {
+    if (!b) return '';
+    if (b.term) return b.term + ' 學期';
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(b.event_date || ''));
+    return m ? m[1] + '/' + (+m[2]) + '/' + (+m[3]) : '';
+  };
   LB.codeOk = function (c) { return /^[a-z0-9]{6,20}$/.test(String(c || '')); };
 
   // ---------- 示範模式：資料存在瀏覽器 ----------
@@ -99,7 +116,7 @@
     var now = Date.now(), b1 = 'demo-' + Math.random().toString(36).slice(2), b2 = 'demo-' + Math.random().toString(36).slice(2);
     var d0 = {
       boards: [
-        { id: b1, code: 'k7f3q9xwmd', term: '115-2', course_name: '服務業管理（示範）', is_open: true, created_at: new Date(now - 864e5).toISOString(), updated_at: new Date(now).toISOString() },
+        { id: b1, code: 'k7f3q9xwmd', term: '115-2', course_name: '服務業管理（示範）', is_open: true, created_at: new Date(now - 864e5 + 1000).toISOString(), updated_at: new Date(now).toISOString() },
         { id: b2, code: 'p4tz8nhq2e', term: '115-2', course_name: '策略管理（示範）', is_open: true, created_at: new Date(now - 864e5).toISOString(), updated_at: new Date(now).toISOString() }
       ],
       posts: [
@@ -129,14 +146,20 @@
   function bump(d, boardId) {
     d.boards.forEach(function (b) { if (b.id === boardId) b.updated_at = new Date().toISOString(); });
   }
+  // 白板排序：開著的在前，再依新增時間新到舊
+  function boardSort(a, b) {
+    if (a.is_open !== b.is_open) return a.is_open ? -1 : 1;
+    if (a.created_at !== b.created_at) return a.created_at < b.created_at ? 1 : -1;
+    return LB.boardLabel(a) < LB.boardLabel(b) ? -1 : 1;
+  }
   var demo = {
     publicBoard: function (code) {
       var d = dLoad(), b = d.boards.filter(function (x) { return x.code === code; })[0];
       if (!b) return Promise.resolve({ status: 'not_found' });
-      if (!b.is_open) return Promise.resolve({ status: 'closed', term: b.term, course_name: b.course_name });
+      if (!b.is_open) return Promise.resolve({ status: 'closed', term: b.term, course_name: b.course_name, event_date: b.event_date || null });
       var posts = d.posts.filter(function (p) { return p.board_id === b.id && p.visible; }).sort(sortPosts)
         .map(function (p) { return Object.assign({}, p, { created_at: pubOf(p) }); }); // 與雲端相同：時間＝發布時間
-      return Promise.resolve({ status: 'open', term: b.term, course_name: b.course_name, version: b.updated_at, posts: posts });
+      return Promise.resolve({ status: 'open', term: b.term, course_name: b.course_name, event_date: b.event_date || null, version: b.updated_at, posts: posts });
     },
     session: function () { return Promise.resolve({ email: '示範老師' }); },
     signIn: function () { return Promise.resolve({ email: '示範老師' }); },
@@ -144,15 +167,11 @@
     isTeacher: function () { return Promise.resolve(true); },
     listBoards: function () {
       var d = dLoad();
-      return Promise.resolve(d.boards.slice().sort(function (a, b) {
-        if (a.is_open !== b.is_open) return a.is_open ? -1 : 1;
-        if (a.term !== b.term) return a.term < b.term ? 1 : -1;
-        return a.course_name < b.course_name ? -1 : 1;
-      }));
+      return Promise.resolve(d.boards.slice().sort(boardSort));
     },
     createBoard: function (o) {
       var d = dLoad(), now = new Date().toISOString();
-      var b = { id: uid(), code: code10(), term: o.term, course_name: o.course_name, is_open: true, created_at: now, updated_at: now };
+      var b = { id: uid(), code: code10(), term: o.term || null, course_name: o.course_name, event_date: o.event_date || null, is_open: true, created_at: now, updated_at: now };
       d.boards.push(b); dSave(d); return Promise.resolve(b);
     },
     updateBoard: function (id, patch) {
@@ -223,11 +242,13 @@
     signOut: function () { return sb().auth.signOut(); },
     isTeacher: function () { return sb().rpc('is_teacher').then(chk); },
     listBoards: function () {
-      return sb().from('board_boards').select('id,code,term,course_name,is_open,created_at,updated_at')
-        .order('is_open', { ascending: false }).order('term', { ascending: false }).order('course_name').then(chk);
+      return sb().from('board_boards').select('*').then(chk).then(function (l) { return (l || []).sort(boardSort); });
     },
     createBoard: function (o) {
-      return sb().from('board_boards').insert({ term: o.term, course_name: o.course_name }).select().single().then(chk);
+      var row = { course_name: o.course_name };
+      if (o.term) row.term = o.term;               // 只送有填的欄位
+      if (o.event_date) row.event_date = o.event_date;
+      return sb().from('board_boards').insert(row).select().single().then(chk);
     },
     updateBoard: function (id, patch) { return sb().from('board_boards').update(patch).eq('id', id).then(chk); },
     listPosts: function (boardId) {

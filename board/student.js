@@ -49,7 +49,7 @@
   }
   function setSub() {
     if (!current) return;
-    var s = (current.term ? current.term + ' 學期' : '');
+    var s = LB.boardSub(current);
     if (lastOkAt) s += (s ? '｜' : '') + '更新於 ' + LB.fmtTime(lastOkAt.toISOString()).split(' ')[1];
     if (failCount) s += '｜暫時連不上，稍後自動再試';
     $('sub').textContent = s;
@@ -175,7 +175,7 @@
       }
       if (data.status === 'closed') {
         current = data; $('course').textContent = data.course_name || '課程公告';
-        stopped = true; showState('這塊白板已經關閉', '本學期課程已結束，謝謝大家。');
+        stopped = true; showState('這塊白板已經關閉', data.term ? '本學期課程已結束，謝謝大家。' : '這場活動已結束，謝謝參與。');
         setSub(); return;
       }
       stopped = false;

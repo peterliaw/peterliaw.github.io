@@ -70,7 +70,7 @@
   function renderBoardSelect() {
     var open = openBoards(), last = localStorage.getItem(LAST), sel = $('selBoard');
     sel.innerHTML = open.map(function (b) {
-      return '<option value="' + LB.esc(b.id) + '">' + LB.esc(b.term + '｜' + b.course_name) + '</option>';
+      return '<option value="' + LB.esc(b.id) + '">' + LB.esc(LB.boardLabel(b)) + '</option>';
     }).join('');
     if (open.some(function (b) { return b.id === last; })) sel.value = last;
     $('noBoard').hidden = open.length > 0;
@@ -92,14 +92,14 @@
       var card = document.createElement('div'); card.className = 'card' + (b.is_open ? '' : ' hidden');
       card.innerHTML =
         '<div class="boardrow"><div class="qr"></div><div class="grow">' +
-          '<h2>' + LB.esc(b.term + '｜' + b.course_name) + ' ' + (b.is_open ? '' : '<span class="badge off">已關閉</span>') + '</h2>' +
+          '<h2>' + LB.esc(LB.boardLabel(b)) + ' ' + (b.is_open ? '' : '<span class="badge off">已關閉</span>') + '</h2>' +
           '<div class="mono">' + LB.esc(url) + '</div>' +
         '</div></div>' +
         '<div class="actions">' +
           '<button class="btn small" data-a="copy" type="button">複製網址</button>' +
           '<button class="btn small" data-a="dl" type="button">下載 QR 圖</button>' +
           '<button class="btn small" data-a="proj" type="button">投影 QR</button>' +
-          '<button class="btn small ' + (b.is_open ? 'danger' : '') + '" data-a="toggle" type="button">' + (b.is_open ? '學期結束，關閉白板' : '重新開啟') + '</button>' +
+          '<button class="btn small ' + (b.is_open ? 'danger' : '') + '" data-a="toggle" type="button">' + (b.is_open ? (b.term ? '學期結束，關閉白板' : '活動結束，關閉白板') : '重新開啟') + '</button>' +
         '</div>';
       card.querySelector('.qr').appendChild(LB.qrImg(url, 200));
       card.addEventListener('click', function (e) {
@@ -118,27 +118,41 @@
   }
   function downloadQr(b, url) {
     var a = document.createElement('a');
-    a.href = LB.qrPng(url, 900); a.download = 'QR_' + b.term + '_' + b.course_name.replace(/[\\/:*?"<>|\s]+/g, '') + '.png';
+    a.href = LB.qrPng(url, 900); a.download = 'QR_' + LB.boardLabel(b).replace(/[\\/:*?"<>|\s｜]+/g, '_') + '.png';
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
   }
   function projectQr(b, url) {
     var box = $('qrBox'); box.innerHTML = ''; box.appendChild(LB.qrImg(url, 520));
-    $('qrCap').textContent = b.term + '｜' + b.course_name; $('qrUrl').textContent = url;
+    $('qrCap').textContent = LB.boardLabel(b); $('qrUrl').textContent = url;
     $('qrOverlay').classList.add('show');
   }
   $('qrOverlay').onclick = function () { this.classList.remove('show'); };
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') $('qrOverlay').classList.remove('show'); });
   $('btnQrNow').onclick = function () { var b = currentBoard(); if (b) projectQr(b, LB.boardUrl(b.code)); };
 
+  function kind() { return $('kOther').checked ? 'other' : 'course'; }
+  function syncKind() { var o = kind() === 'other'; $('rowOther').hidden = !o; $('rowCourse').hidden = o; }
+  $('kCourse').onchange = syncKind; $('kOther').onchange = syncKind;
+
   $('btnNewBoard').onclick = function () {
     $('boardErr').textContent = '';
-    var term = $('nTerm').value.trim(), course = $('nCourse').value.trim();
-    if (!term || !course) { $('boardErr').textContent = '請填學期和課程名稱。'; return; }
-    var dup = boards.some(function (b) { return b.term === term && b.course_name === course; });
-    if (dup && !confirm('「' + term + '｜' + course + '」已經有一塊白板了，還要再開一塊嗎？')) return;
+    var o;
+    if (kind() === 'course') {
+      var term = $('nTerm').value.trim(), course = $('nCourse').value.trim();
+      if (!term || !course) { $('boardErr').textContent = '請填學期和課程名稱。'; return; }
+      o = { term: term, course_name: course };
+    } else {
+      var name = $('nName').value.trim(), date = $('nDate').value;
+      if (!name) { $('boardErr').textContent = '請填名稱。'; return; }
+      if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) { $('boardErr').textContent = '日期格式不對。'; return; }
+      o = { term: null, course_name: name, event_date: date || null };
+    }
+    var label = LB.boardLabel(o);
+    var dup = boards.some(function (b) { return LB.boardLabel(b) === label; });
+    if (dup && !confirm('「' + label + '」已經有一塊白板了，還要再開一塊嗎？')) return;
     var btn = this; btn.disabled = true;
-    api.createBoard({ term: term, course_name: course }).then(function (b) {
-      $('nCourse').value = ''; localStorage.setItem(LAST, b.id);
+    api.createBoard(o).then(function (b) {
+      $('nCourse').value = ''; $('nName').value = ''; $('nDate').value = ''; localStorage.setItem(LAST, b.id);
       LB.toast('已新增，QR code 在下面');
       return refreshBoards();
     }).catch(fail('boardErr')).then(function () { btn.disabled = false; });
@@ -168,7 +182,7 @@
   }
   function renderPosts() {
     var b = currentBoard(), el = $('postList');
-    $('listTitle').textContent = b ? '公告（' + b.course_name + '）' : '公告';
+    $('listTitle').textContent = b ? '公告（' + LB.boardLabel(b) + '）' : '公告';
     if (!posts.length) { el.innerHTML = '<p class="hint">這門課還沒有公告。</p>'; return; }
     var drafts = posts.filter(function (p) { return !p.visible; })
       .sort(function (a, c) { return a.created_at < c.created_at ? -1 : 1; }); // 依準備順序

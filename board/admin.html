@@ -81,12 +81,20 @@
     <!-- 白板與 QR -->
     <div id="pBoards" hidden>
       <div class="card">
-        <h2>新增一門課的白板</h2>
-        <div class="row">
+        <h2>新增白板</h2>
+        <div class="row" role="radiogroup" aria-label="白板類型">
+          <label class="row"><input type="radio" name="nKind" id="kCourse" value="course" checked> 學校課程</label>
+          <label class="row"><input type="radio" name="nKind" id="kOther" value="other"> 其他（企業培訓、講座）</label>
+        </div>
+        <div class="row" id="rowCourse">
           <div><label class="f" for="nTerm">學期</label><input class="i" id="nTerm" maxlength="20" placeholder="115-2"></div>
           <div class="grow"><label class="f" for="nCourse">課程名稱</label><input class="i" id="nCourse" maxlength="60" placeholder="例：服務業管理"></div>
         </div>
-        <p class="hint">網址會用一串隨機代碼，不會出現課名。每學期每門課各開一塊。</p>
+        <div class="row" id="rowOther" hidden>
+          <div class="grow"><label class="f" for="nName">名稱</label><input class="i" id="nName" maxlength="60" placeholder="例：南亞科 AI 應用工作坊"></div>
+          <div><label class="f" for="nDate">日期（可不填）</label><input class="i" id="nDate" type="date"></div>
+        </div>
+        <p class="hint">網址會用一串隨機代碼，不會出現名稱。學校課程每學期每門課各開一塊；企業培訓、講座每場開一塊。</p>
         <div class="actions"><button class="btn primary" id="btnNewBoard" type="button">新增白板</button></div>
         <div class="err" id="boardErr"></div>
       </div>
