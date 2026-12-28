@@ -107,6 +107,29 @@
     var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(b.event_date || ''));
     return m ? m[1] + '/' + (+m[2]) + '/' + (+m[3]) : '';
   };
+  // 滿意度調查預設題目（每塊白板可改）
+  LB.DEFAULT_SURVEY = [
+    { id: 'q1', type: 'scale', text: '課程內容對我有幫助' },
+    { id: 'q2', type: 'scale', text: '講師表達清楚' },
+    { id: 'q3', type: 'scale', text: '時間安排適當' },
+    { id: 'q4', type: 'scale', text: '整體而言，我對這次課程感到滿意' },
+    { id: 'q5', type: 'scale', text: '我願意推薦這門課給別人' },
+    { id: 'o1', type: 'text', text: '最有收穫的地方' },
+    { id: 'o2', type: 'text', text: '建議改進的地方' },
+    { id: 'o3', type: 'text', text: '其他想說的' }
+  ];
+  // 這支手機的隨機記號：只用來擋重複填答，不含任何個人資料
+  LB.deviceToken = function () {
+    var t = null;
+    try { t = localStorage.getItem('lb_device'); } catch (e) {}
+    if (!t || !/^[A-Za-z0-9_-]{16,64}$/.test(t)) {
+      var a = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789', b = new Uint8Array(32);
+      crypto.getRandomValues(b); t = '';
+      for (var i = 0; i < 32; i++) t += a[b[i] % 62];
+      try { localStorage.setItem('lb_device', t); } catch (e) {}
+    }
+    return t;
+  };
   LB.codeOk = function (c) { return /^[a-z0-9]{6,20}$/.test(String(c || '')); };
 
   // ---------- 示範模式：資料存在瀏覽器 ----------
@@ -159,7 +182,32 @@
       if (!b.is_open) return Promise.resolve({ status: 'closed', term: b.term, course_name: b.course_name, event_date: b.event_date || null });
       var posts = d.posts.filter(function (p) { return p.board_id === b.id && p.visible; }).sort(sortPosts)
         .map(function (p) { return Object.assign({}, p, { created_at: pubOf(p) }); }); // 與雲端相同：時間＝發布時間
-      return Promise.resolve({ status: 'open', term: b.term, course_name: b.course_name, event_date: b.event_date || null, version: b.updated_at, posts: posts });
+      var survey = b.survey_open && b.survey_questions ? { open: true, questions: b.survey_questions } : { open: false };
+      return Promise.resolve({ status: 'open', term: b.term, course_name: b.course_name, event_date: b.event_date || null, version: b.updated_at, survey: survey, posts: posts });
+    },
+    submitSurvey: function (code, token, answers) {
+      var d = dLoad(), b = d.boards.filter(function (x) { return x.code === code; })[0];
+      if (!b) return Promise.resolve({ status: 'not_found' });
+      if (!b.is_open || !b.survey_open || !b.survey_questions) return Promise.resolve({ status: 'survey_closed' });
+      d.responses = d.responses || [];
+      if (d.responses.some(function (r) { return r.board_id === b.id && r.token === token; })) return Promise.resolve({ status: 'duplicate' });
+      var clean = {};
+      for (var i = 0; i < b.survey_questions.length; i++) {
+        var q = b.survey_questions[i], v = answers[q.id];
+        if (q.type === 'scale') { if ([1, 2, 3, 4, 5].indexOf(v) < 0) return Promise.resolve({ status: 'missing', question: q.id }); clean[q.id] = v; }
+        else if (typeof v === 'string' && v.trim()) clean[q.id] = v.trim().slice(0, 2000);
+      }
+      d.responses.push({ id: uid(), board_id: b.id, token: token, answers: clean, created_at: new Date().toISOString() });
+      dSave(d); return Promise.resolve({ status: 'ok' });
+    },
+    listResponses: function (boardId) {
+      var d = dLoad();
+      return Promise.resolve((d.responses || []).filter(function (r) { return r.board_id === boardId; })
+        .map(function (r) { return { answers: r.answers, created_at: r.created_at }; }));
+    },
+    deleteResponses: function (boardId) {
+      var d = dLoad(); d.responses = (d.responses || []).filter(function (r) { return r.board_id !== boardId; });
+      dSave(d); return Promise.resolve();
     },
     session: function () { return Promise.resolve({ email: '示範老師' }); },
     signIn: function () { return Promise.resolve({ email: '示範老師' }); },
@@ -180,6 +228,7 @@
       if (b.is_open) return Promise.reject(new Error('白板要先關閉才能刪除'));
       d.boards = d.boards.filter(function (x) { return x.id !== id; });
       d.posts = d.posts.filter(function (p) { return p.board_id !== id; });
+      d.responses = (d.responses || []).filter(function (r) { return r.board_id !== id; });
       dSave(d); return Promise.resolve();
     },
     updateBoard: function (id, patch) {
@@ -237,6 +286,22 @@
         if (!r.ok) throw new Error('HTTP ' + r.status);
         return r.json();
       });
+    },
+    submitSurvey: function (code, token, answers) {
+      var h = { 'apikey': KEY0, 'Content-Type': 'application/json' };
+      if (/^eyJ/.test(KEY0)) h.Authorization = 'Bearer ' + KEY0;
+      return fetch(URL0 + '/rest/v1/rpc/board_survey_submit', {
+        method: 'POST', headers: h, body: JSON.stringify({ p_code: code, p_token: token, p_answers: answers }), cache: 'no-store'
+      }).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      });
+    },
+    listResponses: function (boardId) {
+      return sb().from('board_survey_responses').select('answers,created_at').eq('board_id', boardId).order('created_at').then(chk);
+    },
+    deleteResponses: function (boardId) {
+      return sb().from('board_survey_responses').delete().eq('board_id', boardId).then(chk);
     },
     session: function () {
       return sb().auth.getSession().then(function (r) { var s = r.data && r.data.session; return s ? { email: s.user.email } : null; });

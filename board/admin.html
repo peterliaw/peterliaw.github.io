@@ -39,6 +39,7 @@
     <div class="tabs" role="tablist">
       <button class="btn" role="tab" id="tabPost" aria-selected="true" type="button">發公告</button>
       <button class="btn" role="tab" id="tabBoards" aria-selected="false" type="button">白板與 QR code</button>
+      <button class="btn" role="tab" id="tabSurvey" aria-selected="false" type="button">滿意度調查</button>
     </div>
 
     <!-- 發公告 -->
@@ -76,6 +77,37 @@
         <button class="btn small" id="btnQrNow" type="button">投影 QR</button>
       </div>
       <div id="postList"></div>
+    </div>
+
+    <!-- 滿意度調查 -->
+    <div id="pSurvey" hidden>
+      <div class="card">
+        <label class="f" for="sBoard">哪一塊白板的問卷</label>
+        <select class="i" id="sBoard"></select>
+        <div class="row" id="sStatusRow">
+          <p class="grow" id="sStatus"></p>
+          <button class="btn primary" id="btnSurveyToggle" type="button">開放填寫</button>
+        </div>
+        <p class="hint">完全匿名：不收學號、姓名。開放後，學生在白板頁上方會看到問卷；下課前打開、收齊再關。</p>
+      </div>
+      <div class="card">
+        <h2>題目</h2>
+        <div id="sQuestions"></div>
+        <div class="actions">
+          <button class="btn small" id="btnAddScale" type="button">＋分數題（1–5 分）</button>
+          <button class="btn small" id="btnAddText" type="button">＋開放題</button>
+          <button class="btn small" id="btnResetQ" type="button">恢復預設題目</button>
+        </div>
+        <div class="actions"><button class="btn primary" id="btnSaveQ" type="button">儲存題目</button></div>
+        <div class="err" id="sErr"></div>
+      </div>
+      <div class="card">
+        <div class="row"><h2 class="grow" id="sResTitle">結果</h2>
+          <button class="btn small" id="btnResRefresh" type="button">重新整理</button>
+          <button class="btn small" id="btnCsv" type="button">下載 CSV</button></div>
+        <div id="sResults"></div>
+        <div class="actions"><button class="btn small danger" id="btnResClear" type="button">刪除所有回答</button></div>
+      </div>
     </div>
 
     <!-- 白板與 QR -->

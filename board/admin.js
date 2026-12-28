@@ -40,10 +40,13 @@
   // ---------- 分頁 ----------
   function tab(which) {
     $('tabPost').setAttribute('aria-selected', which === 'post'); $('tabBoards').setAttribute('aria-selected', which === 'boards');
-    $('pPost').hidden = which !== 'post'; $('pBoards').hidden = which !== 'boards';
+    $('tabSurvey').setAttribute('aria-selected', which === 'survey');
+    $('pPost').hidden = which !== 'post'; $('pBoards').hidden = which !== 'boards'; $('pSurvey').hidden = which !== 'survey';
+    if (which === 'survey') surveyEnter();
   }
   $('tabPost').onclick = function () { tab('post'); };
   $('tabBoards').onclick = function () { tab('boards'); };
+  $('tabSurvey').onclick = function () { tab('survey'); };
 
   // ---------- 白板 ----------
   function guessTerm() {
@@ -58,7 +61,7 @@
   function refreshBoards() {
     return api.listBoards().then(function (list) {
       boards = list || [];
-      renderBoardSelect(); renderBoards();
+      renderBoardSelect(); renderBoards(); renderSurveySelect();
       return refreshPosts();
     }).catch(fail('postErr'));
   }
@@ -247,6 +250,164 @@
       cancelEdit(); return refreshPosts();
     }).catch(fail('postErr')).then(function () { btn.disabled = false; });
   }
+
+  // ---------- 滿意度調查 ----------
+  var sQs = [], sDirty = false, sResp = [];
+  function sBoard() { var id = $('sBoard').value; return boards.filter(function (b) { return b.id === id; })[0] || null; }
+  function renderSurveySelect() {
+    var sel = $('sBoard'), keep = sel.value || localStorage.getItem(LAST);
+    sel.innerHTML = boards.map(function (b) {
+      return '<option value="' + LB.esc(b.id) + '">' + LB.esc(LB.boardLabel(b) + (b.is_open ? '' : '（已關閉）') + (b.survey_open ? '｜問卷開放中' : '')) + '</option>';
+    }).join('');
+    if (boards.some(function (b) { return b.id === keep; })) sel.value = keep;
+    if (!$('pSurvey').hidden) surveyShow(false);
+  }
+  function surveyEnter() {
+    // 進到問卷分頁時，預設選「發公告」那邊正在用的白板
+    var cur = $('selBoard').value;
+    if (cur && boards.some(function (b) { return b.id === cur; })) $('sBoard').value = cur;
+    sDirty = false; surveyShow(true);
+  }
+  $('sBoard').onchange = function () {
+    if (sDirty && !confirm('題目還沒儲存，要放棄修改嗎？')) return;
+    sDirty = false; surveyShow(true);
+  };
+  function surveyShow(reloadQs) {
+    var b = sBoard();
+    if (!b) { $('sStatus').textContent = '還沒有白板。'; $('sQuestions').innerHTML = ''; $('sResults').innerHTML = ''; return; }
+    $('sStatus').textContent = !b.is_open ? '這塊白板已關閉，學生看不到問卷。' : b.survey_open ? '問卷開放中，學生現在可以填。' : '問卷目前沒有開放。';
+    $('btnSurveyToggle').textContent = b.survey_open ? '關閉填寫' : '開放填寫';
+    $('btnSurveyToggle').className = 'btn ' + (b.survey_open ? '' : 'primary');
+    $('btnSurveyToggle').disabled = !b.is_open && !b.survey_open;
+    if (reloadQs || !sDirty) { sQs = JSON.parse(JSON.stringify(b.survey_questions || LB.DEFAULT_SURVEY)); renderQs(); }
+    loadResults();
+  }
+  function renderQs() {
+    var el = $('sQuestions');
+    el.innerHTML = sQs.map(function (q, i) {
+      return '<div class="qrow" data-i="' + i + '"><span class="tag">' + (q.type === 'scale' ? '分數' : '開放') + '</span>' +
+        '<input class="i grow" maxlength="120" value="' + LB.esc(q.text) + '" aria-label="第 ' + (i + 1) + ' 題">' +
+        '<button class="btn small" data-m="up" type="button" aria-label="上移">↑</button>' +
+        '<button class="btn small danger" data-m="del" type="button" aria-label="刪除這題">刪</button></div>';
+    }).join('') || '<p class="hint">還沒有題目。</p>';
+  }
+  $('sQuestions').addEventListener('input', function (e) {
+    var row = e.target.closest('.qrow'); if (!row) return;
+    sQs[+row.getAttribute('data-i')].text = e.target.value; sDirty = true;
+  });
+  $('sQuestions').addEventListener('click', function (e) {
+    var m = e.target.getAttribute && e.target.getAttribute('data-m'); if (!m) return;
+    var i = +e.target.closest('.qrow').getAttribute('data-i');
+    if (m === 'del') sQs.splice(i, 1);
+    if (m === 'up' && i > 0) { var t = sQs[i - 1]; sQs[i - 1] = sQs[i]; sQs[i] = t; }
+    sDirty = true; renderQs();
+  });
+  function newId(prefix) {
+    var n = 0; sQs.concat(LB.DEFAULT_SURVEY).forEach(function (q) { var m = new RegExp('^' + prefix + '(\\d+)$').exec(q.id); if (m) n = Math.max(n, +m[1]); });
+    return prefix + (n + 1);
+  }
+  $('btnAddScale').onclick = function () { sQs.push({ id: newId('q'), type: 'scale', text: '' }); sDirty = true; renderQs(); var ins = $('sQuestions').querySelectorAll('input'); ins[ins.length - 1].focus(); };
+  $('btnAddText').onclick = function () { sQs.push({ id: newId('o'), type: 'text', text: '' }); sDirty = true; renderQs(); var ins = $('sQuestions').querySelectorAll('input'); ins[ins.length - 1].focus(); };
+  $('btnResetQ').onclick = function () { if (!confirm('換回預設的 8 題？')) return; sQs = JSON.parse(JSON.stringify(LB.DEFAULT_SURVEY)); sDirty = true; renderQs(); };
+  function cleanQs() {
+    var out = [], seen = {};
+    for (var i = 0; i < sQs.length; i++) {
+      var q = sQs[i], t = String(q.text || '').trim();
+      if (!t) throw new Error('第 ' + (i + 1) + ' 題沒有題目文字。');
+      if (seen[q.id]) throw new Error('題目代號重複，請重新整理頁面。');
+      seen[q.id] = 1; out.push({ id: q.id, type: q.type === 'scale' ? 'scale' : 'text', text: t.slice(0, 120) });
+    }
+    if (!out.length) throw new Error('至少要有一題。');
+    return out;
+  }
+  $('btnSaveQ').onclick = function () {
+    $('sErr').textContent = ''; var b = sBoard(); if (!b) return;
+    var qs; try { qs = cleanQs(); } catch (e) { $('sErr').textContent = e.message; return; }
+    if (sResp.length && !confirm('已經有 ' + sResp.length + ' 份回答。改題目文字不會改到舊回答；刪掉的題目，舊回答仍會留在下載檔。確定儲存？')) return;
+    var btn = this; btn.disabled = true;
+    api.updateBoard(b.id, { survey_questions: qs }).then(function () { sDirty = false; LB.toast('題目已儲存'); return refreshBoards(); })
+      .catch(fail('sErr')).then(function () { btn.disabled = false; });
+  };
+  $('btnSurveyToggle').onclick = function () {
+    $('sErr').textContent = ''; var b = sBoard(); if (!b) return;
+    var patch = { survey_open: !b.survey_open };
+    if (!b.survey_open) {
+      var qs; try { qs = cleanQs(); } catch (e) { $('sErr').textContent = e.message; return; }
+      if (sDirty || !b.survey_questions) patch.survey_questions = qs; // 開放時一併存下目前的題目
+    }
+    var btn = this; btn.disabled = true;
+    api.updateBoard(b.id, patch).then(function () { sDirty = false; LB.toast(patch.survey_open ? '問卷已開放，學生 10 秒內會看到' : '問卷已關閉'); return refreshBoards(); })
+      .catch(fail('sErr')).then(function () { btn.disabled = false; });
+  };
+
+  function loadResults() {
+    var b = sBoard(); if (!b) return;
+    $('sResTitle').textContent = '結果';
+    return api.listResponses(b.id).then(function (list) { sResp = list || []; renderResults(); }).catch(function (e) {
+      $('sResults').innerHTML = '<p class="err">讀不到結果：' + LB.esc(e.message) + '</p>';
+    });
+  }
+  function allQs() {
+    // 目前的題目，加上舊回答裡出現、但已刪掉的題目（避免下載時漏掉）
+    var b = sBoard(), qs = (b && b.survey_questions) || sQs, ids = {}, out = qs.slice();
+    qs.forEach(function (q) { ids[q.id] = 1; });
+    sResp.forEach(function (r) { Object.keys(r.answers || {}).forEach(function (k) {
+      if (!ids[k]) { ids[k] = 1; out.push({ id: k, type: typeof r.answers[k] === 'number' ? 'scale' : 'text', text: '（已刪除的題目 ' + k + '）' }); }
+    }); });
+    return out;
+  }
+  function renderResults() {
+    var el = $('sResults'), n = sResp.length;
+    $('sResTitle').textContent = '結果（' + n + ' 人填答）';
+    $('btnResClear').hidden = !n; $('btnCsv').disabled = !n;
+    if (!n) { el.innerHTML = '<p class="hint">還沒有人填。</p>'; return; }
+    var html = '';
+    allQs().forEach(function (q, i) {
+      var vals = sResp.map(function (r) { return r.answers ? r.answers[q.id] : undefined; });
+      html += '<div class="res"><h3>' + (i + 1) + '. ' + LB.esc(q.text) + '</h3>';
+      if (q.type === 'scale') {
+        var nums = vals.filter(function (v) { return typeof v === 'number'; }), cnt = [0, 0, 0, 0, 0, 0];
+        nums.forEach(function (v) { cnt[v]++; });
+        var avg = nums.length ? nums.reduce(function (a, c) { return a + c; }, 0) / nums.length : 0;
+        html += '<div><span class="avg">' + (nums.length ? avg.toFixed(2) : '–') + '</span> <span class="hint">平均（滿分 5，' + nums.length + ' 人回答）</span></div><div class="bars">';
+        for (var v = 5; v >= 1; v--) {
+          var pct = nums.length ? Math.round(cnt[v] / nums.length * 100) : 0;
+          html += '<div class="bar"><span>' + v + ' 分</span><div class="track"><div class="fill" data-w="' + pct + '"></div></div><span>' + cnt[v] + ' 人 ' + pct + '%</span></div>';
+        }
+        html += '</div>';
+      } else {
+        var texts = vals.filter(function (v) { return typeof v === 'string' && v; });
+        html += '<p class="hint">' + texts.length + ' 則回答</p>' + texts.map(function (t) { return '<div class="ans">' + LB.esc(t) + '</div>'; }).join('');
+      }
+      html += '</div>';
+    });
+    el.innerHTML = html;
+    el.querySelectorAll('.fill').forEach(function (f) { f.style.width = f.getAttribute('data-w') + '%'; });
+  }
+  $('btnResRefresh').onclick = function () { loadResults(); };
+  $('btnResClear').onclick = function () {
+    var b = sBoard(); if (!b || !sResp.length) return;
+    if (!confirm('刪除「' + LB.boardLabel(b) + '」的 ' + sResp.length + ' 份回答？刪了無法復原，建議先下載 CSV。')) return;
+    api.deleteResponses(b.id).then(loadResults).then(function () { LB.toast('回答已刪除'); }).catch(fail('sErr'));
+  };
+  function csvCell(v) {
+    var t = v == null ? '' : String(v);
+    if (/^[=+\-@]/.test(t)) t = "'" + t; // 避免 Excel 把回答當成公式
+    return '"' + t.replace(/"/g, '""') + '"';
+  }
+  $('btnCsv').onclick = function () {
+    var b = sBoard(); if (!b || !sResp.length) return;
+    var qs = allQs(), rows = [['填答時間'].concat(qs.map(function (q) { return q.text; }))];
+    sResp.forEach(function (r) {
+      rows.push([LB.fmtTime(r.created_at)].concat(qs.map(function (q) { return r.answers ? r.answers[q.id] : ''; })));
+    });
+    var csv = '\ufeff' + rows.map(function (row) { return row.map(csvCell).join(','); }).join('\r\n');
+    var url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    var a = document.createElement('a'); a.href = url;
+    a.download = '滿意度_' + LB.boardLabel(b).replace(/[\\/:*?"<>|\s｜]+/g, '_') + '.csv';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+  };
 
   start();
 })();

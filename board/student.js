@@ -44,6 +44,7 @@
   $('btnRefresh').onclick = function () { load(true); };
 
   function showState(title, text) {
+    $('survey').innerHTML = ''; surveyKey = '';
     if (SCREEN) { $('list').hidden = false; $('screen').hidden = true; }
     $('list').innerHTML = '<div class="state"><h2>' + LB.esc(title) + '</h2><p>' + LB.esc(text) + '</p></div>';
   }
@@ -65,6 +66,7 @@
       ? '<div class="scr-link"><div class="qrbox" data-qr="' + LB.esc(p.link_url) + '"></div>' +
         '<div class="scr-cap">' + LB.esc(p.link_label || '掃描開啟連結') + '</div></div>' : '';
     el.innerHTML =
+      (data.survey && data.survey.open ? '<div class="scr-survey">滿意度調查開放中：請用手機打開白板填寫，完全匿名。</div>' : '') +
       '<div class="scr-grid' + (linkQr ? ' has-link' : '') + '">' +
         '<section class="scr-main' + (len > 320 ? ' long' : len > 140 ? ' mid' : '') + '">' +
           '<div class="meta"><span>第 ' + (i + 1) + '／' + list.length + ' 則</span><span>' + LB.esc(LB.fmtTime(p.created_at)) + '</span>' +
@@ -102,8 +104,71 @@
     if (e.key === 'End') scrMove(0);
   });
 
+  // ---------- 匿名滿意度調查 ----------
+  var surveyKey = '', surveyOpenForm = false, surveyDoneKey = 'lb_surveyed_' + code;
+  function surveyDone() { try { return localStorage.getItem(surveyDoneKey) === '1'; } catch (e) { return false; } }
+  function renderSurvey(data) {
+    var el = $('survey'), sv = data && data.survey;
+    if (SCREEN || !sv || !sv.open || !sv.questions || !sv.questions.length) { el.innerHTML = ''; surveyKey = ''; return; }
+    var key = JSON.stringify(sv.questions) + (surveyDone() ? '|done' : '') + (surveyOpenForm ? '|form' : '');
+    if (key === surveyKey) return; // 題目沒變就不重畫，避免打到一半被清掉
+    surveyKey = key;
+    if (surveyDone()) {
+      el.innerHTML = '<div class="card survey"><h2>課程滿意度調查</h2><p>你已經填過了，謝謝你的回饋！</p></div>'; return;
+    }
+    if (!surveyOpenForm) {
+      el.innerHTML = '<div class="card survey"><h2>課程滿意度調查</h2><p class="hint">完全匿名，不會記錄你的學號或姓名，約 1 分鐘。</p>' +
+        '<div class="actions"><button class="btn primary" type="button" id="svStart">填寫問卷</button></div></div>';
+      $('svStart').onclick = function () { surveyOpenForm = true; renderSurvey(current); };
+      return;
+    }
+    var html = '<form class="card survey" id="svForm" novalidate><h2>課程滿意度調查</h2>' +
+      '<p class="hint">完全匿名。分數題：1＝非常不同意，5＝非常同意。文字題可以不填。</p>';
+    sv.questions.forEach(function (q, i) {
+      html += '<fieldset class="sq" data-q="' + LB.esc(q.id) + '"><legend>' + (i + 1) + '. ' + LB.esc(q.text) + '</legend>';
+      if (q.type === 'scale') {
+        html += '<div class="scale" role="radiogroup">';
+        for (var v = 1; v <= 5; v++) {
+          html += '<label class="sc"><input type="radio" name="' + LB.esc(q.id) + '" value="' + v + '"><span>' + v + '</span></label>';
+        }
+        html += '</div><div class="scale-cap"><span>非常不同意</span><span>非常同意</span></div>';
+      } else {
+        html += '<textarea class="i" name="' + LB.esc(q.id) + '" maxlength="2000" rows="3"></textarea>';
+      }
+      html += '</fieldset>';
+    });
+    html += '<div class="err" id="svErr"></div><div class="actions"><button class="btn primary" type="submit" id="svSend">送出</button></div></form>';
+    el.innerHTML = html;
+    $('svForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var answers = {}, miss = null, form = this;
+      sv.questions.forEach(function (q) {
+        var fs = form.querySelector('[data-q="' + q.id + '"]'); fs.classList.remove('missing');
+        if (q.type === 'scale') {
+          var c = form.querySelector('input[name="' + q.id + '"]:checked');
+          if (c) answers[q.id] = +c.value; else { fs.classList.add('missing'); if (!miss) miss = fs; }
+        } else {
+          var t = form.querySelector('textarea[name="' + q.id + '"]').value.trim();
+          if (t) answers[q.id] = t;
+        }
+      });
+      if (miss) { $('svErr').textContent = '還有分數題沒選。'; miss.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+      var btn = $('svSend'); btn.disabled = true; $('svErr').textContent = '';
+      LB.api.submitSurvey(code, LB.deviceToken(), answers).then(function (r) {
+        if (r && (r.status === 'ok' || r.status === 'duplicate')) {
+          try { localStorage.setItem(surveyDoneKey, '1'); } catch (e2) {}
+          LB.toast(r.status === 'ok' ? '已送出，謝謝！' : '這支手機已經填過了');
+          surveyKey = ''; renderSurvey(current); return;
+        }
+        btn.disabled = false;
+        $('svErr').textContent = r && r.status === 'survey_closed' ? '老師已經關閉問卷了。' : '沒有送出成功，請再按一次送出。';
+      }).catch(function () { btn.disabled = false; $('svErr').textContent = '網路不穩，請再按一次送出。'; });
+    });
+  }
+
   function render(data) {
     current = data;
+    renderSurvey(data);
     if (SCREEN) {
       $('course').textContent = data.course_name || '課程公告';
       document.title = (data.course_name || '課程') + '｜投影';
@@ -114,7 +179,7 @@
     var posts = data.posts || [];
     var firstMax = posts.reduce(function (m, p) { return p.created_at > m ? p.created_at : m; }, '');
     if (!prevSeen && !firstSeenSet) { firstSeenSet = true; prevSeen = firstMax || data.version || null; } // 第一次來：之後才出現的公告標「新」
-    if (!posts.length) { showState('目前還沒有公告', '老師發布後，這裡會自動出現。'); return; }
+    if (!posts.length) { $('list').innerHTML = '<div class="state"><h2>目前還沒有公告</h2><p>老師發布後，這裡會自動出現。</p></div>'; return; }
     var html = '';
     posts.forEach(function (p) {
       var isNew = prevSeen && p.created_at > prevSeen;
