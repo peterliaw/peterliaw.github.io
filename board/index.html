@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>課程公告</title>
+<link rel="stylesheet" href="board.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="title">
+      <h1 id="course">課程公告</h1>
+      <div class="sub" id="sub">載入中…</div>
+    </div>
+    <button class="btn" id="btnRefresh" type="button" title="立即更新">更新</button>
+    <button class="btn" id="btnBig" type="button" title="放大字體" aria-pressed="false">大字</button>
+    <button class="btn" id="btnQr" type="button" title="顯示本白板的 QR code">QR</button>
+  </div>
+</header>
+<main class="wrap">
+  <div id="demo" class="demo-banner" hidden>示範模式：這是假資料，只存在這台電腦的瀏覽器裡。</div>
+  <div id="list" aria-live="polite"></div>
+  <div id="screen" class="scr" hidden aria-live="polite"></div>
+  <div class="footer" id="footer"></div>
+</main>
+<div class="overlay" id="qrOverlay" role="dialog" aria-modal="true" aria-label="白板 QR code">
+  <div class="qrbox" id="qrBox"></div>
+  <div class="cap" id="qrCap"></div>
+  <div class="url" id="qrUrl"></div>
+  <p>按任何地方關閉</p>
+</div>
+<script src="config.js"></script>
+<script src="vendor/qrcode-generator-2.0.4.js"></script>
+<script src="board-core.js"></script>
+<script src="student.js"></script>
+</body>
+</html>

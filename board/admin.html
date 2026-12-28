@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>老師端｜課程公告白板</title>
+<link rel="stylesheet" href="board.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="title">
+      <h1>課程公告白板｜老師端</h1>
+      <div class="sub" id="who"></div>
+    </div>
+    <button class="btn" id="btnOut" type="button" hidden>登出</button>
+  </div>
+</header>
+<main class="wrap">
+  <div id="demo" class="demo-banner" hidden>示範模式：還沒接上雲端，資料只存在這台電腦的瀏覽器裡，學生看不到。</div>
+
+  <!-- 登入 -->
+  <section id="vLogin" class="card" hidden>
+    <h2>老師登入</h2>
+    <p class="hint">只有老師帳號能發公告。登入一次後，這支手機或電腦會記住你。</p>
+    <label class="f" for="email">信箱</label>
+    <input class="i" id="email" type="email" autocomplete="username" inputmode="email">
+    <label class="f" for="pw">密碼</label>
+    <input class="i" id="pw" type="password" autocomplete="current-password">
+    <div class="actions"><button class="btn primary" id="btnLogin" type="button">登入</button></div>
+    <div class="err" id="loginErr"></div>
+  </section>
+
+  <!-- 主畫面 -->
+  <section id="vMain" hidden>
+    <div class="tabs" role="tablist">
+      <button class="btn" role="tab" id="tabPost" aria-selected="true" type="button">發公告</button>
+      <button class="btn" role="tab" id="tabBoards" aria-selected="false" type="button">白板與 QR code</button>
+    </div>
+
+    <!-- 發公告 -->
+    <div id="pPost">
+      <div class="card">
+        <label class="f" for="selBoard">發到哪一門課</label>
+        <select class="i" id="selBoard"></select>
+        <div id="noBoard" class="hint" hidden>還沒有白板，請先到「白板與 QR code」新增一門課。</div>
+        <label class="f" for="pTitle">標題（可不填）</label>
+        <input class="i" id="pTitle" maxlength="120" placeholder="例：第三週上課提醒">
+        <label class="f" for="pBody">內容</label>
+        <textarea class="i" id="pBody" maxlength="8000" placeholder="要公告什麼？學生可以一鍵複製這段文字。"></textarea>
+        <details class="more" id="moreLink">
+          <summary>加一個連結（表單、投影片、Drive）</summary>
+          <label class="f" for="pLink">網址（https 開頭）</label>
+          <input class="i" id="pLink" type="url" inputmode="url" placeholder="https://">
+          <label class="f" for="pLinkLabel">按鈕文字（可不填）</label>
+          <input class="i" id="pLinkLabel" maxlength="60" placeholder="例：作業繳交表單">
+        </details>
+        <div class="row" >
+          <label class="row"><input type="checkbox" id="pPin"> 置頂</label>
+        </div>
+        <p class="hint">提醒：公告拿到網址的人都看得到，不要放學生姓名、學號、成績、電話或信箱。</p>
+        <div class="actions">
+          <button class="btn primary" id="btnPublish" type="button">發布</button>
+          <button class="btn" id="btnDraft" type="button">存成草稿（上課再推）</button>
+          <button class="btn" id="btnCancelEdit" type="button" hidden>取消修改</button>
+        </div>
+        <div class="err" id="postErr"></div>
+      </div>
+      <div class="row">
+        <h2 class="grow" id="listTitle">公告</h2>
+        <a class="btn small" id="openStudent" target="_blank" rel="noopener">看學生畫面</a>
+        <a class="btn small" id="openScreen" target="_blank" rel="noopener">投影畫面</a>
+        <button class="btn small" id="btnQrNow" type="button">投影 QR</button>
+      </div>
+      <div id="postList"></div>
+    </div>
+
+    <!-- 白板與 QR -->
+    <div id="pBoards" hidden>
+      <div class="card">
+        <h2>新增一門課的白板</h2>
+        <div class="row">
+          <div><label class="f" for="nTerm">學期</label><input class="i" id="nTerm" maxlength="20" placeholder="115-2"></div>
+          <div class="grow"><label class="f" for="nCourse">課程名稱</label><input class="i" id="nCourse" maxlength="60" placeholder="例：服務業管理"></div>
+        </div>
+        <p class="hint">網址會用一串隨機代碼，不會出現課名。每學期每門課各開一塊。</p>
+        <div class="actions"><button class="btn primary" id="btnNewBoard" type="button">新增白板</button></div>
+        <div class="err" id="boardErr"></div>
+      </div>
+      <div id="boardList"></div>
+    </div>
+  </section>
+</main>
+<div class="overlay" id="qrOverlay" role="dialog" aria-modal="true" aria-label="白板 QR code">
+  <div class="qrbox" id="qrBox"></div>
+  <div class="cap" id="qrCap"></div>
+  <div class="url" id="qrUrl"></div>
+  <p>按任何地方關閉</p>
+</div>
+<script src="config.js"></script>
+<script src="vendor/qrcode-generator-2.0.4.js"></script>
+<script src="vendor/supabase-2.121.0.js"></script>
+<script src="board-core.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

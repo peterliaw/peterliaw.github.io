@@ -1,0 +1,244 @@
+/* 課程即時公告白板：共用程式（學生頁與老師頁都用） V1 2026-12-28 */
+(function () {
+  'use strict';
+  var cfg = window.LB_CONFIG || {};
+  var DEMO = !(cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY);
+  var LB = { DEMO: DEMO, cfg: cfg };
+
+  // ---------- 小工具 ----------
+  LB.esc = function (s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  };
+  // 純文字轉 HTML：保留換行，https 網址變成可點的連結
+  LB.textToHtml = function (s) {
+    var out = '', re = /https:\/\/[^\s<>"'）】」]+/g, last = 0, m;
+    s = String(s || '');
+    while ((m = re.exec(s))) {
+      var url = m[0].replace(/[.,;:!?。，、；：！？)]+$/, '');
+      out += LB.esc(s.slice(last, m.index)) +
+        '<a href="' + LB.esc(url) + '" target="_blank" rel="noopener noreferrer">' + LB.esc(url) + '</a>';
+      last = m.index + url.length;
+      re.lastIndex = last;
+    }
+    return out + LB.esc(s.slice(last));
+  };
+  LB.isHttps = function (u) { return /^https:\/\/[^\s]+$/.test(String(u || '')); };
+  var WEEK = ['日', '一', '二', '三', '四', '五', '六'];
+  LB.fmtTime = function (iso) {
+    var d = new Date(iso);
+    if (isNaN(d)) return '';
+    function p(n) { return n < 10 ? '0' + n : '' + n; }
+    return (d.getMonth() + 1) + '/' + d.getDate() + '（' + WEEK[d.getDay()] + '） ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  };
+  LB.boardUrl = function (code) {
+    var base = cfg.SITE_BASE || new URL('./', location.href).href;
+    if (!/\/$/.test(base)) base += '/';
+    return base + '?b=' + encodeURIComponent(code);
+  };
+  LB.copyText = function (text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }, fallback);
+    }
+    return Promise.resolve(fallback());
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.top = '-1000px';
+      document.body.appendChild(ta); ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      return ok;
+    }
+  };
+  LB.toast = function (msg) {
+    var t = document.getElementById('lb-toast');
+    if (!t) {
+      t = document.createElement('div'); t.id = 'lb-toast'; t.className = 'toast';
+      t.setAttribute('role', 'status'); t.setAttribute('aria-live', 'polite');
+      document.body.appendChild(t);
+    }
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove('show'); }, 1800);
+  };
+  // QR code：回傳 <img>（data URL），size 是最小像素寬
+  LB.qrImg = function (text, size) {
+    var q = window.qrcode(0, 'M'); q.addData(text); q.make();
+    var n = q.getModuleCount(), cell = Math.max(2, Math.floor((size || 240) / (n + 8)));
+    var img = new Image();
+    img.src = q.createDataURL(cell, cell * 4);
+    img.alt = 'QR code：' + text;
+    return img;
+  };
+  // 下載用的 PNG（白底、四周留白），px 是大約寬度
+  LB.qrPng = function (text, px) {
+    var q = window.qrcode(0, 'M'); q.addData(text); q.make();
+    var n = q.getModuleCount(), cell = Math.max(4, Math.floor((px || 900) / (n + 8))), m = cell * 4;
+    var c = document.createElement('canvas'); c.width = c.height = n * cell + m * 2;
+    var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#000';
+    for (var r = 0; r < n; r++) for (var k = 0; k < n; k++) if (q.isDark(r, k)) g.fillRect(m + k * cell, m + r * cell, cell, cell);
+    return c.toDataURL('image/png');
+  };
+  // 發布前檢查：看起來像學號、手機、信箱、身分證字號
+  LB.privacyHits = function (s) {
+    s = String(s || ''); var hits = [];
+    if (/(^|[^0-9A-Za-z])[A-Za-z]?\d{7,10}([^0-9]|$)/.test(s)) hits.push('一串像學號的數字');
+    if (/09\d{2}[-\s]?\d{3}[-\s]?\d{3}/.test(s)) hits.push('手機號碼');
+    if (/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/.test(s)) hits.push('電子信箱');
+    if (/[A-Z][12]\d{8}/.test(s)) hits.push('身分證字號');
+    return hits;
+  };
+  LB.codeOk = function (c) { return /^[a-z0-9]{6,20}$/.test(String(c || '')); };
+
+  // ---------- 示範模式：資料存在瀏覽器 ----------
+  var KEY = 'lb_demo_v2';
+  function dLoad() {
+    try { var d = JSON.parse(localStorage.getItem(KEY)); if (d && d.boards) return d; } catch (e) {}
+    var now = Date.now(), b1 = 'demo-' + Math.random().toString(36).slice(2), b2 = 'demo-' + Math.random().toString(36).slice(2);
+    var d0 = {
+      boards: [
+        { id: b1, code: 'k7f3q9xwmd', term: '115-2', course_name: '服務業管理（示範）', is_open: true, created_at: new Date(now - 864e5).toISOString(), updated_at: new Date(now).toISOString() },
+        { id: b2, code: 'p4tz8nhq2e', term: '115-2', course_name: '策略管理（示範）', is_open: true, created_at: new Date(now - 864e5).toISOString(), updated_at: new Date(now).toISOString() }
+      ],
+      posts: [
+        { id: 'p1', board_id: b1, title: '第一週上課提醒', body: '請帶課本第 1 章，上課會分組討論。\n分組名單下週公布。', link_url: null, link_label: null, pinned: true, visible: true, created_at: new Date(now - 36e5).toISOString(), published_at: new Date(now - 36e5).toISOString(), updated_at: new Date(now - 36e5).toISOString() },
+        { id: 'p2', board_id: b1, title: '個案討論提示詞', body: '請把下面這段貼給 AI：\n你是一位服務業顧問，請用三個重點分析這家飲料店排隊太久的原因，每個重點附一個改善建議。', link_url: null, link_label: null, pinned: false, visible: true, created_at: new Date(now - 6e5).toISOString(), published_at: new Date(now - 6e5).toISOString(), updated_at: new Date(now - 6e5).toISOString() },
+        { id: 'p3', board_id: b1, title: '第一次作業', body: '下週一 23:59 前繳交。', link_url: 'https://forms.gle/example', link_label: '作業繳交表單', pinned: false, visible: true, created_at: new Date(now - 3e5).toISOString(), published_at: new Date(now - 3e5).toISOString(), updated_at: new Date(now - 3e5).toISOString() }
+      ]
+    };
+    localStorage.setItem(KEY, JSON.stringify(d0));
+    return d0;
+  }
+  function dSave(d) { localStorage.setItem(KEY, JSON.stringify(d)); }
+  function uid() { return 'id-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+  function code10() {
+    var a = 'abcdefghjkmnpqrstuvwxyz23456789', r = '', b = new Uint8Array(10);
+    crypto.getRandomValues(b);
+    for (var i = 0; i < 10; i++) r += a[b[i] % 31];
+    return r;
+  }
+  function pubOf(p) { return p.published_at || p.created_at; }
+  function sortPosts(a, b) {
+    if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+    return pubOf(a) < pubOf(b) ? 1 : -1;
+  }
+  LB.sortPosts = sortPosts;
+  LB.pubOf = pubOf;
+  function bump(d, boardId) {
+    d.boards.forEach(function (b) { if (b.id === boardId) b.updated_at = new Date().toISOString(); });
+  }
+  var demo = {
+    publicBoard: function (code) {
+      var d = dLoad(), b = d.boards.filter(function (x) { return x.code === code; })[0];
+      if (!b) return Promise.resolve({ status: 'not_found' });
+      if (!b.is_open) return Promise.resolve({ status: 'closed', term: b.term, course_name: b.course_name });
+      var posts = d.posts.filter(function (p) { return p.board_id === b.id && p.visible; }).sort(sortPosts)
+        .map(function (p) { return Object.assign({}, p, { created_at: pubOf(p) }); }); // 與雲端相同：時間＝發布時間
+      return Promise.resolve({ status: 'open', term: b.term, course_name: b.course_name, version: b.updated_at, posts: posts });
+    },
+    session: function () { return Promise.resolve({ email: '示範老師' }); },
+    signIn: function () { return Promise.resolve({ email: '示範老師' }); },
+    signOut: function () { return Promise.resolve(); },
+    isTeacher: function () { return Promise.resolve(true); },
+    listBoards: function () {
+      var d = dLoad();
+      return Promise.resolve(d.boards.slice().sort(function (a, b) {
+        if (a.is_open !== b.is_open) return a.is_open ? -1 : 1;
+        if (a.term !== b.term) return a.term < b.term ? 1 : -1;
+        return a.course_name < b.course_name ? -1 : 1;
+      }));
+    },
+    createBoard: function (o) {
+      var d = dLoad(), now = new Date().toISOString();
+      var b = { id: uid(), code: code10(), term: o.term, course_name: o.course_name, is_open: true, created_at: now, updated_at: now };
+      d.boards.push(b); dSave(d); return Promise.resolve(b);
+    },
+    updateBoard: function (id, patch) {
+      var d = dLoad();
+      d.boards.forEach(function (b) { if (b.id === id) { Object.assign(b, patch); b.updated_at = new Date().toISOString(); } });
+      dSave(d); return Promise.resolve();
+    },
+    listPosts: function (boardId) {
+      var d = dLoad();
+      return Promise.resolve(d.posts.filter(function (p) { return p.board_id === boardId; }).sort(sortPosts));
+    },
+    createPost: function (o) {
+      var d = dLoad(), now = new Date().toISOString();
+      var p = Object.assign({ id: uid(), visible: true, pinned: false, link_url: null, link_label: null, created_at: now, updated_at: now }, o, { published_at: now });
+      d.posts.push(p); bump(d, o.board_id); dSave(d); return Promise.resolve(p);
+    },
+    updatePost: function (id, patch) {
+      var d = dLoad();
+      d.posts.forEach(function (p) {
+        if (p.id !== id) return;
+        var wasHidden = !p.visible, now = new Date().toISOString();
+        Object.assign(p, patch); 
+        if (wasHidden && p.visible) p.published_at = now; // 草稿發布：排到最前
+        p.updated_at = now; bump(d, p.board_id);
+      });
+      dSave(d); return Promise.resolve();
+    },
+    deletePost: function (id) {
+      var d = dLoad(), p = d.posts.filter(function (x) { return x.id === id; })[0];
+      d.posts = d.posts.filter(function (x) { return x.id !== id; });
+      if (p) bump(d, p.board_id);
+      dSave(d); return Promise.resolve();
+    }
+  };
+
+  // ---------- 正式模式：Supabase ----------
+  var URL0 = String(cfg.SUPABASE_URL || '').replace(/\/+$/, ''), KEY0 = cfg.SUPABASE_ANON_KEY;
+  var client = null;
+  function sb() {
+    if (!client) {
+      if (!window.supabase) throw new Error('缺少 Supabase 程式庫');
+      client = window.supabase.createClient(URL0, KEY0, { auth: { persistSession: true, autoRefreshToken: true } });
+    }
+    return client;
+  }
+  function chk(r) { if (r.error) throw new Error(r.error.message || '連線錯誤'); return r.data; }
+  var cloud = {
+    // 學生頁不載入 Supabase 程式庫，直接呼叫唯一開放的函式
+    publicBoard: function (code) {
+      var h = { 'apikey': KEY0, 'Content-Type': 'application/json' };
+      if (/^eyJ/.test(KEY0)) h.Authorization = 'Bearer ' + KEY0;
+      return fetch(URL0 + '/rest/v1/rpc/board_public', {
+        method: 'POST', headers: h, body: JSON.stringify({ p_code: code }), cache: 'no-store'
+      }).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      });
+    },
+    session: function () {
+      return sb().auth.getSession().then(function (r) { var s = r.data && r.data.session; return s ? { email: s.user.email } : null; });
+    },
+    signIn: function (email, password) {
+      return sb().auth.signInWithPassword({ email: email, password: password }).then(function (r) {
+        if (r.error) throw new Error('信箱或密碼不對');
+        return { email: r.data.user.email };
+      });
+    },
+    signOut: function () { return sb().auth.signOut(); },
+    isTeacher: function () { return sb().rpc('is_teacher').then(chk); },
+    listBoards: function () {
+      return sb().from('board_boards').select('id,code,term,course_name,is_open,created_at,updated_at')
+        .order('is_open', { ascending: false }).order('term', { ascending: false }).order('course_name').then(chk);
+    },
+    createBoard: function (o) {
+      return sb().from('board_boards').insert({ term: o.term, course_name: o.course_name }).select().single().then(chk);
+    },
+    updateBoard: function (id, patch) { return sb().from('board_boards').update(patch).eq('id', id).then(chk); },
+    listPosts: function (boardId) {
+      return sb().from('board_posts').select('*').eq('board_id', boardId)
+        .order('pinned', { ascending: false }).order('created_at', { ascending: false }).then(chk);
+    },
+    createPost: function (o) { return sb().from('board_posts').insert(o).select().single().then(chk); },
+    updatePost: function (id, patch) { return sb().from('board_posts').update(patch).eq('id', id).then(chk); },
+    deletePost: function (id) { return sb().from('board_posts').delete().eq('id', id).then(chk); }
+  };
+
+  LB.api = DEMO ? demo : cloud;
+  window.LB = LB;
+})();

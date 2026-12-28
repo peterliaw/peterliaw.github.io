@@ -1,0 +1,233 @@
+/* 老師頁：發公告、管理白板與 QR code V1 2026-12-28 */
+(function () {
+  'use strict';
+  var LB = window.LB, api = LB.api, $ = function (id) { return document.getElementById(id); };
+  var boards = [], posts = [], editingId = null;
+  var LAST = 'lb_admin_board';
+
+  if (LB.DEMO) $('demo').hidden = false;
+
+  function show(v) { $('vLogin').hidden = v !== 'login'; $('vMain').hidden = v !== 'main'; $('btnOut').hidden = v !== 'main' || LB.DEMO; }
+  function fail(el) { return function (e) { $(el).textContent = '沒有成功：' + (e && e.message ? e.message : e); }; }
+
+  // ---------- 登入 ----------
+  function start() {
+    api.session().then(function (s) {
+      if (!s) { show('login'); return; }
+      return enter(s);
+    }).catch(function (e) { show('login'); $('loginErr').textContent = e.message; });
+  }
+  function enter(s) {
+    return api.isTeacher().then(function (ok) {
+      if (!ok) {
+        $('loginErr').textContent = '這個帳號不是老師帳號。';
+        return api.signOut().then(function () { show('login'); });
+      }
+      $('who').textContent = LB.DEMO ? '示範模式' : '已登入：' + s.email;
+      show('main'); return refreshBoards();
+    });
+  }
+  $('btnLogin').onclick = function () {
+    $('loginErr').textContent = '';
+    var email = $('email').value.trim(), pw = $('pw').value;
+    if (!email || !pw) { $('loginErr').textContent = '請輸入信箱和密碼。'; return; }
+    this.disabled = true; var b = this;
+    api.signIn(email, pw).then(enter).catch(fail('loginErr')).then(function () { b.disabled = false; $('pw').value = ''; });
+  };
+  $('pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('btnLogin').click(); });
+  $('btnOut').onclick = function () { api.signOut().then(function () { show('login'); }); };
+
+  // ---------- 分頁 ----------
+  function tab(which) {
+    $('tabPost').setAttribute('aria-selected', which === 'post'); $('tabBoards').setAttribute('aria-selected', which === 'boards');
+    $('pPost').hidden = which !== 'post'; $('pBoards').hidden = which !== 'boards';
+  }
+  $('tabPost').onclick = function () { tab('post'); };
+  $('tabBoards').onclick = function () { tab('boards'); };
+
+  // ---------- 白板 ----------
+  function guessTerm() {
+    var d = new Date(), y = d.getFullYear(), m = d.getMonth() + 1;
+    var ay = m >= 8 ? y - 1911 : y - 1912;
+    if (m === 12 || m === 1) return ay + '-2';      // 寒假前後：準備下學期
+    if (m === 6 || m === 7) return (ay + 1) + '-1';  // 暑假前後：準備下學年
+    return ay + '-' + (m >= 8 || m === 1 ? 1 : 2);
+  }
+  $('nTerm').value = guessTerm();
+
+  function refreshBoards() {
+    return api.listBoards().then(function (list) {
+      boards = list || [];
+      renderBoardSelect(); renderBoards();
+      return refreshPosts();
+    }).catch(fail('postErr'));
+  }
+  function openBoards() { return boards.filter(function (b) { return b.is_open; }); }
+  function currentBoard() {
+    var id = $('selBoard').value;
+    return boards.filter(function (b) { return b.id === id; })[0] || null;
+  }
+  function renderBoardSelect() {
+    var open = openBoards(), last = localStorage.getItem(LAST), sel = $('selBoard');
+    sel.innerHTML = open.map(function (b) {
+      return '<option value="' + LB.esc(b.id) + '">' + LB.esc(b.term + '｜' + b.course_name) + '</option>';
+    }).join('');
+    if (open.some(function (b) { return b.id === last; })) sel.value = last;
+    $('noBoard').hidden = open.length > 0;
+    $('btnPublish').disabled = open.length === 0; $('btnDraft').disabled = open.length === 0;
+    var cb = currentBoard();
+    $('openStudent').href = cb ? (LB.DEMO ? 'index.html?b=' + cb.code : LB.boardUrl(cb.code)) : '#';
+    $('openScreen').href = cb ? (LB.DEMO ? 'index.html?b=' + cb.code : LB.boardUrl(cb.code)) + '&view=screen' : '#';
+  }
+  $('selBoard').onchange = function () {
+    localStorage.setItem(LAST, this.value); cancelEdit(); renderBoardSelect(); refreshPosts();
+  };
+
+  function renderBoards() {
+    var el = $('boardList');
+    if (!boards.length) { el.innerHTML = '<p class="hint">還沒有白板。</p>'; return; }
+    el.innerHTML = '';
+    boards.forEach(function (b) {
+      var url = LB.boardUrl(b.code);
+      var card = document.createElement('div'); card.className = 'card' + (b.is_open ? '' : ' hidden');
+      card.innerHTML =
+        '<div class="boardrow"><div class="qr"></div><div class="grow">' +
+          '<h2>' + LB.esc(b.term + '｜' + b.course_name) + ' ' + (b.is_open ? '' : '<span class="badge off">已關閉</span>') + '</h2>' +
+          '<div class="mono">' + LB.esc(url) + '</div>' +
+        '</div></div>' +
+        '<div class="actions">' +
+          '<button class="btn small" data-a="copy" type="button">複製網址</button>' +
+          '<button class="btn small" data-a="dl" type="button">下載 QR 圖</button>' +
+          '<button class="btn small" data-a="proj" type="button">投影 QR</button>' +
+          '<button class="btn small ' + (b.is_open ? 'danger' : '') + '" data-a="toggle" type="button">' + (b.is_open ? '學期結束，關閉白板' : '重新開啟') + '</button>' +
+        '</div>';
+      card.querySelector('.qr').appendChild(LB.qrImg(url, 200));
+      card.addEventListener('click', function (e) {
+        var a = e.target.getAttribute && e.target.getAttribute('data-a'); if (!a) return;
+        if (a === 'copy') LB.copyText(url).then(function (ok) { LB.toast(ok ? '網址已複製' : '複製失敗'); });
+        if (a === 'dl') downloadQr(b, url);
+        if (a === 'proj') projectQr(b, url);
+        if (a === 'toggle') {
+          var msg = b.is_open ? '關閉後，學生打開這個網址只會看到「白板已關閉」。之後可以再重新開啟。確定關閉「' + b.course_name + '」？' : '重新開啟「' + b.course_name + '」？';
+          if (!confirm(msg)) return;
+          api.updateBoard(b.id, { is_open: !b.is_open }).then(refreshBoards).then(function () { LB.toast(b.is_open ? '已關閉' : '已重新開啟'); }).catch(fail('boardErr'));
+        }
+      });
+      el.appendChild(card);
+    });
+  }
+  function downloadQr(b, url) {
+    var a = document.createElement('a');
+    a.href = LB.qrPng(url, 900); a.download = 'QR_' + b.term + '_' + b.course_name.replace(/[\\/:*?"<>|\s]+/g, '') + '.png';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  }
+  function projectQr(b, url) {
+    var box = $('qrBox'); box.innerHTML = ''; box.appendChild(LB.qrImg(url, 520));
+    $('qrCap').textContent = b.term + '｜' + b.course_name; $('qrUrl').textContent = url;
+    $('qrOverlay').classList.add('show');
+  }
+  $('qrOverlay').onclick = function () { this.classList.remove('show'); };
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') $('qrOverlay').classList.remove('show'); });
+  $('btnQrNow').onclick = function () { var b = currentBoard(); if (b) projectQr(b, LB.boardUrl(b.code)); };
+
+  $('btnNewBoard').onclick = function () {
+    $('boardErr').textContent = '';
+    var term = $('nTerm').value.trim(), course = $('nCourse').value.trim();
+    if (!term || !course) { $('boardErr').textContent = '請填學期和課程名稱。'; return; }
+    var dup = boards.some(function (b) { return b.term === term && b.course_name === course; });
+    if (dup && !confirm('「' + term + '｜' + course + '」已經有一塊白板了，還要再開一塊嗎？')) return;
+    var btn = this; btn.disabled = true;
+    api.createBoard({ term: term, course_name: course }).then(function (b) {
+      $('nCourse').value = ''; localStorage.setItem(LAST, b.id);
+      LB.toast('已新增，QR code 在下面');
+      return refreshBoards();
+    }).catch(fail('boardErr')).then(function () { btn.disabled = false; });
+  };
+
+  // ---------- 公告 ----------
+  function refreshPosts() {
+    var b = currentBoard();
+    if (!b) { posts = []; renderPosts(); return Promise.resolve(); }
+    return api.listPosts(b.id).then(function (list) { posts = list || []; renderPosts(); }).catch(fail('postErr'));
+  }
+  function postCard(p) {
+    var draft = !p.visible;
+    return '<article class="card' + (p.pinned ? ' pinned' : '') + (draft ? ' draft' : '') + '" data-id="' + LB.esc(p.id) + '">' +
+      '<div class="meta">' + (p.pinned ? '<span class="badge pin">置頂</span>' : '') + (draft ? '<span class="badge off">草稿，學生看不到</span>' : '') +
+      '<span>' + LB.esc(draft ? '建立於 ' + LB.fmtTime(p.created_at) : LB.fmtTime(LB.pubOf(p))) + '</span></div>' +
+      (p.title ? '<h2>' + LB.esc(p.title) + '</h2>' : '') +
+      (p.body ? '<div class="body clamp">' + LB.textToHtml(p.body) + '</div>' : '') +
+      (p.link_url ? '<div class="hint">連結：' + LB.esc(p.link_label || p.link_url) + '</div>' : '') +
+      '<div class="actions">' +
+        (draft ? '<button class="btn primary" data-a="push" type="button">推送給學生</button>' : '') +
+        '<button class="btn small" data-a="pin" type="button">' + (p.pinned ? '取消置頂' : '置頂') + '</button>' +
+        (draft ? '' : '<button class="btn small" data-a="vis" type="button">收回成草稿</button>') +
+        '<button class="btn small" data-a="edit" type="button">修改</button>' +
+        '<button class="btn small danger" data-a="del" type="button">刪除</button>' +
+      '</div></article>';
+  }
+  function renderPosts() {
+    var b = currentBoard(), el = $('postList');
+    $('listTitle').textContent = b ? '公告（' + b.course_name + '）' : '公告';
+    if (!posts.length) { el.innerHTML = '<p class="hint">這門課還沒有公告。</p>'; return; }
+    var drafts = posts.filter(function (p) { return !p.visible; })
+      .sort(function (a, c) { return a.created_at < c.created_at ? -1 : 1; }); // 依準備順序
+    var live = posts.filter(function (p) { return p.visible; }).sort(LB.sortPosts);
+    el.innerHTML =
+      (drafts.length ? '<h3 class="sec">待推送的草稿（' + drafts.length + '）：上課時依序按「推送給學生」</h3>' + drafts.map(postCard).join('') : '') +
+      '<h3 class="sec">學生看得到的（' + live.length + '）</h3>' +
+      (live.length ? live.map(postCard).join('') : '<p class="hint">還沒有。</p>');
+  }
+  $('postList').addEventListener('click', function (e) {
+    var a = e.target.getAttribute && e.target.getAttribute('data-a'); if (!a) return;
+    var id = e.target.closest('article').getAttribute('data-id');
+    var p = posts.filter(function (x) { return String(x.id) === id; })[0]; if (!p) return;
+    var job = null;
+    if (a === 'pin') job = api.updatePost(p.id, { pinned: !p.pinned });
+    if (a === 'vis') job = api.updatePost(p.id, { visible: false });
+    if (a === 'push') job = api.updatePost(p.id, { visible: true });
+    if (a === 'del') { if (!confirm('刪除後無法復原，確定刪除這則公告？')) return; job = api.deletePost(p.id); }
+    if (a === 'edit') { startEdit(p); return; }
+    if (job) job.then(refreshPosts).then(function () { LB.toast(a === 'push' ? '已推送，學生 10 秒內會看到' : '已更新'); }).catch(fail('postErr'));
+  });
+
+  function startEdit(p) {
+    editingId = p.id;
+    $('pTitle').value = p.title || ''; $('pBody').value = p.body || '';
+    $('pLink').value = p.link_url || ''; $('pLinkLabel').value = p.link_label || '';
+    $('pPin').checked = !!p.pinned; $('moreLink').open = !!p.link_url;
+    $('btnPublish').textContent = '儲存修改'; $('btnCancelEdit').hidden = false; $('btnDraft').hidden = true;
+    window.scrollTo({ top: 0, behavior: 'smooth' }); $('pBody').focus();
+  }
+  function cancelEdit() {
+    editingId = null; clearForm();
+    $('btnPublish').textContent = '發布'; $('btnCancelEdit').hidden = true; $('btnDraft').hidden = false;
+  }
+  function clearForm() {
+    $('pTitle').value = ''; $('pBody').value = ''; $('pLink').value = ''; $('pLinkLabel').value = '';
+    $('pPin').checked = false; $('moreLink').open = false; $('postErr').textContent = '';
+  }
+  $('btnCancelEdit').onclick = cancelEdit;
+
+  $('btnPublish').onclick = function () { submit(false, this); };
+  $('btnDraft').onclick = function () { submit(true, this); };
+  function submit(asDraft, btn) {
+    $('postErr').textContent = '';
+    var b = currentBoard(); if (!b) return;
+    var title = $('pTitle').value.trim(), body = $('pBody').value.replace(/\s+$/, ''), link = $('pLink').value.trim(), label = $('pLinkLabel').value.trim();
+    if (!title && !body.trim()) { $('postErr').textContent = '標題和內容至少填一個。'; return; }
+    if (link && !LB.isHttps(link)) { $('postErr').textContent = '連結要用 https:// 開頭的完整網址。'; return; }
+    var hits = LB.privacyHits(title + '\n' + body + '\n' + label);
+    if (hits.length && !confirm('內容裡好像有' + hits.join('、') + '。公告是公開的，確定要' + (asDraft ? '存下來' : '發布') + '嗎？')) return;
+    var data = { title: title, body: body, link_url: link || null, link_label: link ? (label || null) : null, pinned: $('pPin').checked };
+    if (!editingId) data.visible = !asDraft;
+    btn.disabled = true;
+    var job = editingId ? api.updatePost(editingId, data) : api.createPost(Object.assign({ board_id: b.id }, data));
+    job.then(function () {
+      LB.toast(editingId ? '已儲存修改' : asDraft ? '已存成草稿，學生看不到' : '已發布給「' + b.course_name + '」');
+      cancelEdit(); return refreshPosts();
+    }).catch(fail('postErr')).then(function () { btn.disabled = false; });
+  }
+
+  start();
+})();
