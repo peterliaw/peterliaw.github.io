@@ -44,6 +44,7 @@
   pinRow.innerHTML = '<label class="f" for="pin"></label><input type="password" id="pin" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"><div class="msg" id="pin-msg"></div>' +
     '<label class="hint" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="remember" checked style="width:20px;height:20px"><span id="remember-l"></span></label>';
   card.appendChild(pinRow);
+  $("pin").style.cssText = "width:100%;font:inherit;font-size:16px;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:10px 12px;background:#fff";
   pinRow.querySelector("label.f").textContent = L.pin; $("pin-msg").textContent = L.pinMsg; $("remember-l").textContent = L.remember;
   var who = el("div","row"); who.id = "whoRow";
   who.innerHTML = '<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><b id="asTxt" style="color:var(--navy)"></b><button type="button" id="swap" style="background:#fff;color:var(--navy);border:1px solid var(--navy);padding:6px 12px;font-size:14px"></button></div>';
