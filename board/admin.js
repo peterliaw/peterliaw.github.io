@@ -100,6 +100,7 @@
           '<button class="btn small" data-a="dl" type="button">下載 QR 圖</button>' +
           '<button class="btn small" data-a="proj" type="button">投影 QR</button>' +
           '<button class="btn small ' + (b.is_open ? 'danger' : '') + '" data-a="toggle" type="button">' + (b.is_open ? (b.term ? '學期結束，關閉白板' : '活動結束，關閉白板') : '重新開啟') + '</button>' +
+          (b.is_open ? '' : '<button class="btn small danger" data-a="del" type="button">刪除白板</button>') +
         '</div>';
       card.querySelector('.qr').appendChild(LB.qrImg(url, 200));
       card.addEventListener('click', function (e) {
@@ -107,6 +108,10 @@
         if (a === 'copy') LB.copyText(url).then(function (ok) { LB.toast(ok ? '網址已複製' : '複製失敗'); });
         if (a === 'dl') downloadQr(b, url);
         if (a === 'proj') projectQr(b, url);
+        if (a === 'del') {
+          if (!confirm('刪除「' + LB.boardLabel(b) + '」？這塊白板和裡面所有公告都會一起刪掉，無法復原。學生打開舊網址會看到「找不到這塊白板」。')) return;
+          api.deleteBoard(b.id).then(refreshBoards).then(function () { LB.toast('已刪除'); }).catch(fail('boardErr'));
+        }
         if (a === 'toggle') {
           var msg = b.is_open ? '關閉後，學生打開這個網址只會看到「白板已關閉」。之後可以再重新開啟。確定關閉「' + b.course_name + '」？' : '重新開啟「' + b.course_name + '」？';
           if (!confirm(msg)) return;

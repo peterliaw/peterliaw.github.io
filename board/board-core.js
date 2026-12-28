@@ -174,6 +174,14 @@
       var b = { id: uid(), code: code10(), term: o.term || null, course_name: o.course_name, event_date: o.event_date || null, is_open: true, created_at: now, updated_at: now };
       d.boards.push(b); dSave(d); return Promise.resolve(b);
     },
+    deleteBoard: function (id) {
+      var d = dLoad(), b = d.boards.filter(function (x) { return x.id === id; })[0];
+      if (!b) return Promise.resolve();
+      if (b.is_open) return Promise.reject(new Error('白板要先關閉才能刪除'));
+      d.boards = d.boards.filter(function (x) { return x.id !== id; });
+      d.posts = d.posts.filter(function (p) { return p.board_id !== id; });
+      dSave(d); return Promise.resolve();
+    },
     updateBoard: function (id, patch) {
       var d = dLoad();
       d.boards.forEach(function (b) { if (b.id === id) { Object.assign(b, patch); b.updated_at = new Date().toISOString(); } });
@@ -251,6 +259,12 @@
       return sb().from('board_boards').insert(row).select().single().then(chk);
     },
     updateBoard: function (id, patch) { return sb().from('board_boards').update(patch).eq('id', id).then(chk); },
+    // 資料庫只允許刪除已關閉的白板；沒刪到任何一筆就回報（多半是還沒跑更新指令或白板沒關）
+    deleteBoard: function (id) {
+      return sb().from('board_boards').delete().eq('id', id).eq('is_open', false).select('id').then(chk).then(function (rows) {
+        if (!rows || !rows.length) throw new Error('刪不掉：請確認白板已關閉，且已跑過 V1.2 更新指令');
+      });
+    },
     listPosts: function (boardId) {
       return sb().from('board_posts').select('*').eq('board_id', boardId)
         .order('pinned', { ascending: false }).order('created_at', { ascending: false }).then(chk);
