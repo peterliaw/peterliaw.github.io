@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>作答與名單｜老師</title>
+<link rel="stylesheet" href="../assets/app.css">
+<style>
+.wrap{max-width:860px}
+input.i,select.i,textarea.i{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:6px;padding:10px 12px;margin-bottom:12px;background:#fff}
+textarea.i{min-height:160px;line-height:1.5}
+.err{color:var(--err);font-size:14px;margin-top:8px}
+.okmsg{color:#1d6b35;font-size:15px;margin-top:8px;font-weight:700}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;font-size:14px;color:var(--mut)}
+.btn{background:#fff;color:var(--navy);border:1px solid var(--navy);padding:8px 12px;font-size:15px}
+.btn.main{background:var(--navy);color:#fff}
+.btn:disabled{opacity:.5}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tabs button{flex:1;background:#fff;color:var(--navy);border:1px solid var(--line);padding:10px;font-size:16px;font-weight:700}
+.tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.top select{font:inherit;font-size:15px;padding:6px 8px;border:1px solid var(--line);border-radius:6px}
+.unit{border-top:1px solid var(--line);padding:14px 0}
+.unit:first-of-type{border-top:0}
+.unit h3{margin:0;font-size:17px;color:var(--navy)}
+.unit .n{font-size:14px;color:var(--mut);margin:4px 0 10px}
+.unit .n b{color:var(--ink)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.closed{display:inline-block;font-size:12px;background:#f1f2f6;color:var(--mut);border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:2px}
+h2.cn{color:var(--navy);margin:0 0 8px;font-size:20px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0 12px}
+table.r{width:100%;border-collapse:collapse;font-size:15px}
+table.r th,table.r td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:middle}
+table.r th{color:var(--mut);font-weight:400;font-size:13px}
+.pin{font-family:ui-monospace,Consolas,monospace;font-size:18px;font-weight:700;letter-spacing:2px;color:var(--navy)}
+.tag2{font-size:12px;border-radius:999px;padding:1px 8px;background:#f1f2f6;color:var(--mut)}
+.tag2.warn{background:#fdecea;color:var(--err)}
+.note2{background:#fff8ec;border-left:4px solid var(--gold);padding:10px 12px;border-radius:6px;font-size:15px;margin:12px 0}
+#print{display:none}
+@media print{
+  body>*{display:none!important}
+  #print{display:grid!important;grid-template-columns:1fr 1fr 1fr;gap:0}
+  .slip{border:1px dashed #999;padding:12px 10px;font-size:14px;line-height:1.5;break-inside:avoid;font-family:"Microsoft JhengHei",sans-serif}
+  .slip b{font-size:20px;letter-spacing:2px}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <span class="tag">老師</span>
+  <h1>學生作答與名單</h1>
+  <div class="meta">下載作答 CSV、匯入學號名單並產生 4 位數密碼。這裡不存分數。</div>
+</div></header>
+<main class="wrap">
+  <section class="card" id="vLogin" hidden>
+    <p style="margin-top:0">用白板的老師帳號登入。</p>
+    <label class="f" for="email">信箱</label>
+    <input class="i" id="email" type="email" autocomplete="username" inputmode="email">
+    <label class="f" for="pw">密碼</label>
+    <input class="i" id="pw" type="password" autocomplete="current-password">
+    <button class="primary" id="btnLogin" type="button">登入</button>
+    <div class="err" id="loginErr"></div>
+  </section>
+
+  <section id="vMain" hidden>
+    <div class="top"><span id="who"></span><span><button class="btn" type="button" id="btnOut">登出</button></span></div>
+    <div class="tabs"><button type="button" id="tabA" class="on">作答下載</button><button type="button" id="tabR">學生名單與密碼</button></div>
+
+    <div id="paneA">
+      <div class="top"><span>課程 <select id="course" aria-label="課程"></select></span><button class="btn" type="button" id="btnReload">重新整理</button></div>
+      <div id="units"></div>
+      <p class="hint">「每人最新一份」：同一位學生交了好幾次，只給最後一次。「全部紀錄」：每一次送出都列出來。檔案用 Excel 打開即可，中文不會亂碼。</p>
+    </div>
+
+    <div id="paneR" hidden>
+      <div class="card">
+        <h2 class="cn">匯入名單、產生密碼</h2>
+        <label class="f" for="rCourse">哪一門課</label>
+        <select class="i" id="rCourse"></select>
+        <div class="two" id="newCourse">
+          <div><label class="f" for="rTerm">學期</label><input class="i" id="rTerm" placeholder="例：115-2"></div>
+          <div><label class="f" for="rName">課程名稱</label><input class="i" id="rName" placeholder="例：策略管理"></div>
+        </div>
+        <label class="f" for="rText">學號（從 Excel 整欄複製貼上，一行一個；有姓名也沒關係，只會留下學號）</label>
+        <textarea class="i" id="rText"></textarea>
+        <div class="hint" id="rCount" style="margin:-6px 0 10px"></div>
+        <button class="btn main" type="button" id="btnImport">匯入並產生密碼</button>
+        <div class="err" id="rErr"></div>
+        <div id="rResult"></div>
+      </div>
+      <div class="card" id="rosterCard" hidden>
+        <h2 class="cn" id="rosterTitle"></h2>
+        <p class="hint" style="margin-top:0">學生忘記密碼或被鎖住時，按「重設」產生新密碼，舊密碼和已記住的手機會一起失效。</p>
+        <div id="rosterBox"></div>
+      </div>
+    </div>
+    <div class="err" id="mainErr"></div>
+  </section>
+</main>
+<div id="print"></div>
+<script src="../assets/ans-config.js"></script>
+<script src="../assets/ans-common.js"></script>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  function el(tag, cls, txt){ var e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; }
+  var KEY = "ans_teacher_session", S = null, UNITS = [], COURSES = [], LAST = null;
+  try { S = JSON.parse(sessionStorage.getItem(KEY) || "null"); } catch(e){}
+  if (S && S.exp < Date.now()) S = null;
+  var ERR = { empty_roster:"沒有讀到任何學號。", too_many_people:"一次最多 500 人。", course_info_missing:"新課程要填學期和課程名稱。",
+              no_course:"找不到這門課，請重新整理。", no_student:"名單裡沒有這個學號。" };
+
+  function show(v){ $("vLogin").hidden = v !== "login"; $("vMain").hidden = v !== "main"; }
+  function logout(msg){ S = null; try{ sessionStorage.removeItem(KEY); }catch(e){} show("login"); $("loginErr").textContent = msg || ""; }
+  function call(fn, args){
+    if (!S || S.exp < Date.now()) { logout("登入已過期，請再登入一次。"); return Promise.reject(new Error("expired")); }
+    return ANS.rpc(fn, args, S.token).catch(function(e){
+      if (e.code === "not_teacher") { logout("這個帳號不是老師帳號。"); }
+      else if (e.status === 401 || /JWT/i.test(e.message)) { logout("登入已過期，請再登入一次。"); }
+      throw e;
+    });
+  }
+  function errText(e){ return e.net ? "連不上資料庫，請稍後再試" : (ERR[e.code] || e.message); }
+  function stamp(){ var d = new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Taipei"})); function p(x){ return (x<10?"0":"")+x; }
+    return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"-"+p(d.getHours())+p(d.getMinutes()); }
+  function csvCell(v){ v = v == null ? "" : String(v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+  function saveCsv(lines, name){
+    var text = "\ufeff" + lines.map(function(l){ return l.join(","); }).join("\r\n") + "\r\n";
+    var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" }));
+    a.download = name; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+
+  // ---------- 作答下載 ----------
+  function loadUnits(){
+    $("mainErr").textContent = "";
+    return call("ans_t_units", {}).then(function(rows){
+      UNITS = rows || []; show("main"); $("who").textContent = "已登入：" + S.email;
+      var sel = $("course"), keep = sel.value, seen = {};
+      sel.textContent = "";
+      UNITS.forEach(function(u){ if (!seen[u.course_code]) { seen[u.course_code] = 1; var o = el("option", null, u.course_name); o.value = u.course_code; sel.appendChild(o); } });
+      if (keep && seen[keep]) sel.value = keep;
+      renderUnits();
+    }).catch(function(e){ if (!$("vMain").hidden) $("mainErr").textContent = "讀取失敗：" + errText(e); });
+  }
+  function renderUnits(){
+    var box = $("units"), c = $("course").value; box.textContent = "";
+    var list = UNITS.filter(function(u){ return u.course_code === c; });
+    var card = el("div","card");
+    card.appendChild(el("h2","cn", list.length ? list[0].course_name : "還沒有單元"));
+    list.forEach(function(u){
+      var d = el("div","unit"), h = el("h3", null, (u.chapter ? "第 " + u.chapter + " 章｜" : "") + u.title);
+      if (!u.is_open) h.appendChild(el("span","closed","已停止收件"));
+      d.appendChild(h);
+      var n = el("div","n");
+      n.innerHTML = "已交 <b>" + u.students + "</b> 人（共送出 " + u.submissions + " 次）" + (u.last_at ? "｜最後一份 " + ANS.fmtTime(u.last_at, "zh") : "");
+      d.appendChild(n);
+      var b = el("div","btns"), b1 = el("button","btn main","下載 CSV（每人最新一份）"), b2 = el("button","btn","下載全部紀錄");
+      b1.type = b2.type = "button"; b1.onclick = function(){ dl(u, false, b1); }; b2.onclick = function(){ dl(u, true, b2); };
+      if (!u.submissions) { b1.disabled = b2.disabled = true; }
+      b.appendChild(b1); b.appendChild(b2); d.appendChild(b); card.appendChild(d);
+    });
+    box.appendChild(card);
+  }
+  function dl(u, all, btn){
+    var label = btn.textContent; btn.disabled = true; btn.textContent = "準備中…";
+    call("ans_t_export", { p_unit: u.unit_key, p_all: all }).then(function(rows){
+      var qs = u.questions || [];
+      var head = ["學號","版本","送出時間（台北）","這位學生共送出幾次"].concat(qs.map(function(q,i){ return "第" + (i+1) + "題｜" + q; }));
+      var lines = [head.map(csvCell)].concat((rows || []).map(function(r){
+        return [r.sid, r.lang === "en" ? "英文" : "中文", ANS.fmtTime(r.submitted_at, "zh"), r.times].concat(qs.map(function(_,i){ return (r.answers || [])[i] || ""; })).map(csvCell);
+      }));
+      saveCsv(lines, "answers_" + u.unit_key + (all ? "_all_" : "_latest_") + stamp() + ".csv");
+    }).catch(function(e){ $("mainErr").textContent = "下載失敗：" + errText(e); })
+      .then(function(){ btn.disabled = false; btn.textContent = label; });
+  }
+
+  // ---------- 學生名單與密碼 ----------
+  function parseSids(text){
+    var out = [], seen = {};
+    String(text || "").split(/[\s,;，、；]+/).forEach(function(tok){
+      var v = ANS.normSid(tok);
+      if (ANS.sidOk(v) && !seen[v]) { seen[v] = 1; out.push(v); }
+    });
+    return out;
+  }
+  function loadCourses(pick){
+    return call("ans_t_courses", {}).then(function(rows){
+      COURSES = rows || [];
+      var sel = $("rCourse"), keep = pick || sel.value; sel.textContent = "";
+      COURSES.forEach(function(c){ var o = el("option", null, c.term + "　" + c.course_name + "（" + c.students + " 人）"); o.value = c.course_id; sel.appendChild(o); });
+      var o = el("option", null, "＋ 新增一門課"); o.value = ""; sel.appendChild(o);
+      sel.value = (keep && COURSES.some(function(c){ return c.course_id === keep; })) ? keep : (COURSES[0] ? COURSES[0].course_id : "");
+      onCourse();
+    }).catch(function(e){ $("rErr").textContent = "讀取失敗：" + errText(e); });
+  }
+  function onCourse(){
+    var id = $("rCourse").value;
+    $("newCourse").hidden = !!id;
+    if (id) loadRoster(id); else $("rosterCard").hidden = true;
+  }
+  function loadRoster(id){
+    var c = COURSES.filter(function(x){ return x.course_id === id; })[0];
+    return call("ans_t_roster", { p_course_id: id }).then(function(rows){
+      $("rosterCard").hidden = false;
+      $("rosterTitle").textContent = (c ? c.term + "　" + c.course_name + "｜" : "") + "名單 " + rows.length + " 人";
+      var t = el("table","r"), head = el("tr");
+      ["學號","狀態","最近交作答",""].forEach(function(h){ head.appendChild(el("th",null,h)); });
+      t.appendChild(head);
+      rows.forEach(function(r){
+        var tr = el("tr"), st = el("td");
+        st.appendChild(r.locked_until ? el("span","tag2 warn","鎖住到 " + ANS.fmtTime(r.locked_until,"zh").slice(-5)) : el("span","tag2", r.has_pin ? "已設定密碼" : "還沒有密碼"));
+        var act = el("td"), b = el("button","btn","重設"); b.type = "button";
+        b.onclick = function(){ resetPin(r.sid, b, act); };
+        act.appendChild(b);
+        tr.appendChild(el("td",null,r.sid)); tr.appendChild(st);
+        tr.appendChild(el("td",null, r.last_submit ? ANS.fmtTime(r.last_submit,"zh") : "—")); tr.appendChild(act);
+        t.appendChild(tr);
+      });
+      $("rosterBox").textContent = ""; $("rosterBox").appendChild(t);
+    }).catch(function(e){ $("rErr").textContent = "讀取名單失敗：" + errText(e); });
+  }
+  function resetPin(sid, btn, cell){
+    btn.disabled = true;
+    call("ans_t_reset_pin", { p_sid: sid }).then(function(pin){
+      cell.textContent = ""; cell.appendChild(el("span","pin", pin)); cell.appendChild(el("div","hint","新密碼，只顯示這一次"));
+      LAST = { title: "重設密碼", rows: [{ sid: sid, pin: pin }] };
+      var p = el("button","btn","列印這張"); p.type = "button"; p.onclick = function(){ printSlips(LAST.rows); }; cell.appendChild(p);
+    }).catch(function(e){ btn.disabled = false; $("rErr").textContent = "重設失敗：" + errText(e); });
+  }
+  function printSlips(rows){
+    var box = $("print"); box.textContent = "";
+    rows.forEach(function(r){
+      var s = el("div","slip");
+      s.appendChild(el("div",null,"課堂作答｜查繳交 登入用"));
+      var a = el("div"); a.appendChild(document.createTextNode("學號　")); a.appendChild(el("b",null,r.sid)); s.appendChild(a);
+      var b = el("div"); b.appendChild(document.createTextNode("密碼　")); b.appendChild(el("b",null,r.pin)); s.appendChild(b);
+      s.appendChild(el("div",null,"請保管好，不要給別人。忘記請找老師重設。"));
+      box.appendChild(s);
+    });
+    window.print();
+  }
+  function renderImport(rows, courseName){
+    var fresh = rows.filter(function(r){ return r.status === "new"; }),
+        kept = rows.filter(function(r){ return r.status === "existing"; }),
+        badr = rows.filter(function(r){ return r.status === "invalid" || r.status === "other_teacher"; });
+    var box = $("rResult"); box.textContent = "";
+    box.appendChild(el("div","okmsg", "已匯入 " + (fresh.length + kept.length) + " 人：新產生密碼 " + fresh.length + " 人" + (kept.length ? "，" + kept.length + " 人已經有密碼（修過別門課），沿用原本的" : "") + "。"));
+    if (badr.length) box.appendChild(el("div","err","沒有匯入：" + badr.map(function(r){ return r.sid; }).join("、") + "（不像學號）"));
+    if (!fresh.length) return;
+    box.appendChild(el("div","note2","新密碼只會在這裡顯示一次，系統只存加密後的值。請現在下載或列印；之後忘記的同學，在下面名單按「重設」。"));
+    LAST = { title: courseName, rows: fresh };
+    var b = el("div","btns"), d1 = el("button","btn main","下載學號與密碼（Excel）"), d2 = el("button","btn","列印小紙條（一人一張）");
+    d1.type = d2.type = "button";
+    d1.onclick = function(){
+      var lines = [["學號","密碼"]].concat(fresh.map(function(r){ return [r.sid, '="' + r.pin + '"']; }));   // ="0123" 讓 Excel 保留開頭的 0
+      saveCsv(lines, "pins_" + stamp() + ".csv");
+    };
+    d2.onclick = function(){ printSlips(fresh); };
+    b.appendChild(d1); b.appendChild(d2); box.appendChild(b);
+    var t = el("table","r"), h = el("tr"); ["學號","密碼"].forEach(function(x){ h.appendChild(el("th",null,x)); }); t.appendChild(h);
+    fresh.forEach(function(r){ var tr = el("tr"); tr.appendChild(el("td",null,r.sid)); tr.appendChild(el("td","pin",r.pin)); t.appendChild(tr); });
+    t.style.marginTop = "12px"; box.appendChild(t);
+  }
+  $("rText").addEventListener("input", function(){ var n = parseSids($("rText").value).length; $("rCount").textContent = n ? "讀到 " + n + " 個學號" : ""; });
+  $("rCourse").onchange = function(){ $("rResult").textContent = ""; $("rErr").textContent = ""; onCourse(); };
+  $("btnImport").onclick = function(){
+    $("rErr").textContent = ""; $("rResult").textContent = "";
+    var sids = parseSids($("rText").value), id = $("rCourse").value, term = $("rTerm").value.trim(), name = $("rName").value.trim();
+    if (!sids.length) { $("rErr").textContent = ERR.empty_roster; return; }
+    if (!id && (!term || !name)) { $("rErr").textContent = ERR.course_info_missing; return; }
+    var b = $("btnImport"); b.disabled = true; b.textContent = "匯入中…";
+    call("ans_t_roster_import", { p_course_id: id || null, p_term: term, p_course_name: name, p_sids: sids }).then(function(rows){
+      var c = COURSES.filter(function(x){ return x.course_id === id; })[0];
+      renderImport(rows || [], c ? c.course_name : name);
+      $("rText").value = ""; $("rCount").textContent = "";
+      return call("ans_t_courses", {}).then(function(list){
+        var pick = id || (list && list[0] && list[0].course_id);
+        return loadCourses(pick);
+      });
+    }).catch(function(e){ $("rErr").textContent = "匯入失敗：" + errText(e); })
+      .then(function(){ b.disabled = false; b.textContent = "匯入並產生密碼"; });
+  };
+
+  function tab(which){
+    $("tabA").classList.toggle("on", which === "A"); $("tabR").classList.toggle("on", which === "R");
+    $("paneA").hidden = which !== "A"; $("paneR").hidden = which !== "R";
+    if (which === "R" && !$("rCourse").options.length) loadCourses();
+  }
+  $("tabA").onclick = function(){ tab("A"); };
+  $("tabR").onclick = function(){ tab("R"); };
+
+  $("btnLogin").onclick = function(){
+    $("loginErr").textContent = "";
+    var email = $("email").value.trim(), pw = $("pw").value;
+    if (!email || !pw) { $("loginErr").textContent = "請輸入信箱和密碼。"; return; }
+    var b = $("btnLogin"); b.disabled = true;
+    ANS.signIn(email, pw).then(function(s){ S = s; try{ sessionStorage.setItem(KEY, JSON.stringify(s)); }catch(e){} return loadUnits(); })
+      .catch(function(e){ $("loginErr").textContent = e.net ? "連不上資料庫，請稍後再試。" : "信箱或密碼不對。"; })
+      .then(function(){ b.disabled = false; $("pw").value = ""; });
+  };
+  $("pw").addEventListener("keydown", function(e){ if (e.key === "Enter") $("btnLogin").click(); });
+  $("btnOut").onclick = function(){ logout(""); };
+  $("btnReload").onclick = loadUnits;
+  $("course").onchange = renderUnits;
+  if (S) loadUnits(); else show("login");
+})();
+</script>
+</body>
+</html>
