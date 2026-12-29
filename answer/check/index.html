@@ -19,7 +19,7 @@
 .when{display:block;font-size:13px;color:var(--ink);font-weight:400;margin-top:2px}
 h2.cn{color:var(--navy);font-size:18px;margin:0 0 6px}
 input[type=password]{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:6px;padding:10px 12px}
-.lang{float:right;font-size:13px;color:#fff;opacity:.85}
+.lang{float:right;font-size:14px;color:#fff;border:1px solid rgba(255,255,255,.6);border-radius:999px;padding:2px 12px;text-decoration:none}
 .whoLine{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
 .whoLine button{background:#fff;color:var(--navy);border:1px solid var(--navy);padding:6px 12px;font-size:14px}
 </style>
@@ -55,7 +55,8 @@ input[type=password]{width:100%;font:inherit;font-size:16px;border:1px solid var
 <script>
 (function(){
   var q = new URLSearchParams(location.search);
-  var lang = q.get("lang") === "en" ? "en" : "zh";
+  var saved = null; try { saved = localStorage.getItem("ans_lang"); } catch(e){}
+  var lang = q.get("lang") ? (q.get("lang") === "en" ? "en" : "zh") : (saved === "en" ? "en" : "zh");
   var course = (q.get("c") || "").toLowerCase().replace(/[^a-z]/g, "") || null;
   var L = {
     zh:{ tag:"課堂作答", h1:"查我的繳交紀錄", sub:"只顯示有沒有交和交的時間，不顯示內容和分數。", sid:"學號", pin:"密碼（4 位數字）", go:"查詢", going:"查詢中…",
@@ -78,8 +79,9 @@ input[type=password]{width:100%;font:inherit;font-size:16px;border:1px solid var
   $("tag").textContent = L.tag; $("h1").textContent = L.h1; $("sub").textContent = L.sub;
   $("sid-l").textContent = L.sid; $("pin-l").textContent = L.pin; $("remember-l").textContent = L.remember;
   $("go").textContent = L.go; $("foot").textContent = L.foot; $("swap").textContent = L.swap;
-  var other = new URL(location.href); if (lang === "en") other.searchParams.delete("lang"); else other.searchParams.set("lang","en");
+  var other = new URL(location.href); other.searchParams.set("lang", lang === "en" ? "zh" : "en");
   $("langLink").textContent = L.other; $("langLink").href = other.toString();
+  $("langLink").addEventListener("click", function(){ try { localStorage.setItem("ans_lang", lang === "en" ? "zh" : "en"); } catch(e){} });
   ["sid","pin"].forEach(function(id){ $(id).addEventListener("input", function(){ $(id).classList.remove("bad"); $(id+"-msg").style.display="none"; }); });
 
   function bad(id, msg){ $(id).classList.add("bad"); $(id+"-msg").textContent = msg; $(id+"-msg").style.display = "block"; }

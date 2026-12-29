@@ -31,6 +31,9 @@ textarea.i{min-height:160px;line-height:1.5}
 .due{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0;font-size:15px}
 .pub{display:inline-block;font-size:13px;border-radius:999px;padding:1px 10px;background:#e7f4ea;color:#1d6b35;font-weight:700}
 .unpub{display:inline-block;font-size:13px;border-radius:999px;padding:1px 10px;background:#f1f2f6;color:var(--mut)}
+.langs{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 6px;font-size:14px;color:var(--mut)}
+.lv{display:inline-block;font-size:14px;border-radius:6px;padding:2px 10px;border:1px solid var(--navy);color:var(--navy);text-decoration:none;font-weight:700}
+.lv.none{border-color:var(--line);color:var(--mut);font-weight:400}
 .btns{display:flex;gap:8px;flex-wrap:wrap}
 .closed{display:inline-block;font-size:12px;background:#f1f2f6;color:var(--mut);border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:2px}
 h2.cn{color:var(--navy);margin:0 0 8px;font-size:20px}
@@ -84,7 +87,7 @@ table.r th{color:var(--mut);font-weight:400;font-size:13px}
         <button class="btn" type="button" id="btnReload">重新整理</button>
       </div>
       <div id="units"></div>
-      <p class="hint">期限一律是台北時間。過了期限學生還是可以交，系統照收，標「遲交」；學生重交時，用最新一次的時間判斷。下載的 CSV 有「狀態」欄（準時、遲交、未交、未設期限）和第一次、最新一次的送出時間。</p>
+      <p class="hint">每個單元的中文版和英文版是同一份作業：發布一次兩種版本同時適用，學生交哪一版都算，下載的 CSV 和「查看紀錄」會標出交的是中文版還是英文版。期限一律是台北時間。過了期限學生還是可以交，系統照收，標「遲交」；學生重交時，用最新一次的時間判斷。下載的 CSV 有「狀態」欄（準時、遲交、未交、未設期限）和第一次、最新一次的送出時間。</p>
     </div>
 
     <div id="paneR" hidden>
@@ -203,6 +206,11 @@ table.r th{color:var(--mut);font-weight:400;font-size:13px}
       var h = el("h3", null, (u.chapter ? "第 " + u.chapter + " 章｜" : "") + u.title);
       if (!u.is_open) h.appendChild(el("span","closed","已停止收件"));
       d.appendChild(h);
+      var lr = el("div","langs"); lr.appendChild(document.createTextNode("學生作答頁："));
+      var zhA = el("a","lv","中文版"); zhA.href = "../" + u.unit_key + "/"; zhA.target = "_blank"; lr.appendChild(zhA);
+      var enA = el("span","lv none","檢查英文版中…"); lr.appendChild(enA);
+      var lnote = el("span", null, ""); lr.appendChild(lnote);
+      d.appendChild(lr);
       var due = el("div","due");
       due.appendChild(u.due_at ? el("span","pub","已發布") : el("span","unpub","未發布"));
       due.appendChild(document.createTextNode(u.due_at ? "繳交期限 " + ANS.fmtTime(u.due_at,"zh") : "沒有期限，學生交了也照收"));
@@ -221,6 +229,16 @@ table.r th{color:var(--mut);font-weight:400;font-size:13px}
         call("ans_t_unassign", { p_course_id: c.course_id, p_unit: u.unit_key }).then(onCourseA).catch(fail("取消失敗："));
       }));
       d.appendChild(row);
+      hasEn(u.unit_key).then(function(yes){
+        if (yes) {
+          var a = el("a","lv","英文版"); a.href = "../" + u.unit_key + "/en/"; a.target = "_blank"; lr.replaceChild(a, enA);
+          lnote.textContent = "　發布一次，中文版和英文版同時適用這個期限";
+          bPub.textContent = (u.due_at ? "更新期限" : "發布作業") + "（中文版＋英文版）";
+        } else {
+          enA.textContent = "沒有英文版"; lnote.textContent = "　這個單元只有中文版";
+          bPub.textContent = (u.due_at ? "更新期限" : "發布作業") + "（只有中文版）";
+        }
+      });
       var n = el("div","n");
       n.innerHTML = "已交 <b>" + u.submitted + "</b> / " + u.enrolled + " 人" +
         (u.due_at ? "，<span class=\"late\">遲交 " + u.late + " 人</span>" : "") +
@@ -237,13 +255,18 @@ table.r th{color:var(--mut);font-weight:400;font-size:13px}
     if (!UNITS.length) card.appendChild(el("p",null,"這組作答單元還沒有任何單元。"));
     box.appendChild(card);
   }
+  var EN_CACHE = {};
+  function hasEn(key){
+    if (!(key in EN_CACHE)) EN_CACHE[key] = fetch("../" + key + "/en/", { method: "HEAD", cache: "no-store" }).then(function(r){ return r.ok; }, function(){ return false; });
+    return EN_CACHE[key];
+  }
   function statusTag(s){ return el("span", "tag2" + (s === "遲交" || s === "未交" ? " warn" : s === "準時" ? " ok" : ""), s); }
   function showRecs(c, u, box){
     box.textContent = "讀取中…";
     call("ans_t_export", { p_unit: u.unit_key, p_all: true, p_course_id: c.course_id }).then(function(rows){
       box.textContent = "";
       var t = el("table","r"), h = el("tr");
-      ["學號","送出時間","狀態","版本",""].forEach(function(x){ h.appendChild(el("th",null,x)); }); t.appendChild(h);
+      ["學號","送出時間","狀態","交的是哪一版",""].forEach(function(x){ h.appendChild(el("th",null,x)); }); t.appendChild(h);
       rows.forEach(function(r){
         var tr = el("tr"), st = el("td"), act = el("td");
         st.appendChild(statusTag(r.status));
@@ -252,7 +275,7 @@ table.r th{color:var(--mut);font-weight:400;font-size:13px}
           call("ans_t_delete_submission", { p_id: r.submission_id }).then(onCourseA).catch(fail("刪除失敗："));
         }));
         tr.appendChild(el("td",null,r.sid)); tr.appendChild(el("td",null,ANS.fmtTime(r.submitted_at,"zh")));
-        tr.appendChild(st); tr.appendChild(el("td",null,r.lang === "en" ? "英文" : "中文")); tr.appendChild(act);
+        tr.appendChild(st); tr.appendChild(el("td",null,r.lang === "en" ? "英文版" : "中文版")); tr.appendChild(act);
         t.appendChild(tr);
       });
       box.appendChild(t);
@@ -262,10 +285,10 @@ table.r th{color:var(--mut);font-weight:400;font-size:13px}
     var label = b.textContent; b.disabled = true; b.textContent = "準備中…";
     call("ans_t_export", { p_unit: u.unit_key, p_all: all, p_course_id: c.course_id }).then(function(rows){
       var qs = u.questions || [];
-      var head = ["學號","狀態","繳交期限（台北）","第一次送出","最新送出","送出次數","版本"].concat(qs.map(function(q,i){ return "第" + (i+1) + "題｜" + q; }));
+      var head = ["學號","狀態","繳交期限（台北）","第一次送出","最新送出","送出次數","交的是哪一版（中文版／英文版）"].concat(qs.map(function(q,i){ return "第" + (i+1) + "題｜" + q; }));
       var lines = [head.map(csvCell)].concat((rows || []).map(function(r){
         return [r.sid, r.status, r.due_at ? ANS.fmtTime(r.due_at,"zh") : "", r.first_at ? ANS.fmtTime(r.first_at,"zh") : "",
-                r.submitted_at ? ANS.fmtTime(r.submitted_at,"zh") : "", r.times, r.lang ? (r.lang === "en" ? "英文" : "中文") : ""]
+                r.submitted_at ? ANS.fmtTime(r.submitted_at,"zh") : "", r.times, r.lang ? (r.lang === "en" ? "英文版" : "中文版") : ""]
           .concat(qs.map(function(_,i){ return (r.answers || [])[i] || ""; })).map(csvCell);
       }));
       saveCsv(lines, "answers_" + u.unit_key + (all ? "_all_" : "_latest_") + stamp() + ".csv");

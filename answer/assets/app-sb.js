@@ -14,7 +14,7 @@
           done:"已收到", at:"送出時間：", times:"（這是你第 {n} 次送出，老師會看最新的一份）",
           due:"繳交期限：{t}", overdue:"已經過了期限，現在交還是會收，但會標示遲交。", lateDone:"已收到（遲交）", lateNote:"這次送出已經過了繳交期限（{t}），會標示為遲交。",
           shot:"想確認有沒有交，可以隨時到「查我的繳交紀錄」查。", check:"查我的繳交紀錄", again:"修改後再送一次",
-          foot:"課堂作答｜答案只有老師看得到", suffix:"｜課堂作答", sep:"｜" },
+          foot:"課堂作答｜答案只有老師看得到", suffix:"｜課堂作答", sep:"｜", other:"English" },
     en: { sid:"Student ID", sidMsg:"Please enter your student ID", sidBad:"Use letters and numbers only (4 to 15 characters, at least 3 digits). No name needed.",
           pin:"Password (4 digits)", pinMsg:"Please enter the 4-digit password from your teacher", pinBad:"Student ID or password is incorrect. Please check again.",
           locked:"Too many wrong tries. Locked for 15 minutes. If you forgot your password, ask your teacher to reset it.", remember:"This is my own phone; remember me",
@@ -26,7 +26,7 @@
           done:"Received", at:"Submitted at: ", times:"(This is submission no. {n}. Your teacher reads the latest one.)",
           due:"Due: {t}", overdue:"The deadline has passed. You can still submit, but it will be marked late.", lateDone:"Received (late)", lateNote:"This submission is after the deadline ({t}) and will be marked late.",
           shot:"You can check your submissions any time under “My submissions”.", check:"My submissions", again:"Edit and submit again",
-          foot:"Class answers | Only your teacher can read your answers", suffix:" | Class Answers", sep:" | " }
+          foot:"Class answers | Only your teacher can read your answers", suffix:" | Class Answers", sep:" | ", other:"中文" }
   };
   var A = window.PAGE, L = T[A.lang] || T.zh;
   var $ = function(id){ return document.getElementById(id); };
@@ -96,10 +96,10 @@
   });
 
   // 草稿只存答案（不存密碼），沿用舊版的草稿鍵名
-  var draftKey = "classanswer:" + A.key;
+  var draftKey = "classanswer:" + UNIT;             // 中英文版共用同一份草稿（切換語言時答案跟著過去）
   function qids(){ return A.questions.map(function(_,i){ return "q"+i; }); }
   function saveDraft(){ var d={}; qids().forEach(function(id){ d[id]=$(id).value; }); try{ localStorage.setItem(draftKey, JSON.stringify(d)); }catch(e){} }
-  try{ var d=JSON.parse(localStorage.getItem(draftKey)||"{}"); qids().forEach(function(id){ if(d[id]) $(id).value=d[id]; }); }catch(e){}
+  try{ var d=JSON.parse(localStorage.getItem(draftKey) || localStorage.getItem("classanswer:" + A.key) || "{}"); qids().forEach(function(id){ if(d[id]) $(id).value=d[id]; }); }catch(e){}
   ["sid","pin"].concat(qids()).forEach(function(id){ $(id).addEventListener("input", function(){ $(id).classList.remove("bad"); $(id+"-msg").style.display="none"; authMsg.style.display="none"; if(id.charAt(0)==="q") saveDraft(); }); });
 
   function setMsg(id, msg, bad){ $(id).classList.toggle("bad", bad); $(id+"-msg").textContent = msg; $(id+"-msg").style.display = bad ? "block" : "none"; }
@@ -168,6 +168,20 @@
   });
   $("openForm").addEventListener("click", function(){ window.open(prefillUrl(),"_blank"); });
   $("again").addEventListener("click", function(){ $("done").hidden=true; $("f").hidden=false; paintWho(); });
+
+  // 中／EN 一鍵切換：有另一種語言版本才顯示；記住學生上次選的語言，下次打開中文頁會自動換到英文版（反之亦然）
+  var LANG_KEY = "ans_lang";
+  var otherUrl = new URL(A.lang === "en" ? "../" : "en/", location.href); otherUrl.search = ""; otherUrl.hash = "";
+  var langLink = el("a", null, L.other); langLink.id = "langLink"; langLink.href = otherUrl.toString(); langLink.hidden = true;
+  langLink.style.cssText = "float:right;font-size:14px;color:#fff;border:1px solid rgba(255,255,255,.6);border-radius:999px;padding:2px 12px;text-decoration:none;margin-left:10px";
+  var hw = document.querySelector("header .wrap"); hw.insertBefore(langLink, hw.firstChild);
+  langLink.addEventListener("click", function(){ saveDraft(); try{ localStorage.setItem(LANG_KEY, A.lang === "en" ? "zh" : "en"); }catch(e){} });
+  var pref = null; try { pref = localStorage.getItem(LANG_KEY); } catch(e){}
+  fetch(otherUrl.toString(), { method: "HEAD", cache: "no-store" }).then(function(r){
+    if (!r.ok) return;
+    if (pref && pref !== A.lang) { saveDraft(); location.replace(otherUrl.toString()); return; }
+    langLink.hidden = false;
+  }).catch(function(){});
 
   window.__classAnswer = { unit: UNIT, course: COURSE, answers: answers, prefillUrl: prefillUrl, checkUrl: checkUrl.toString() }; // 測試用
 })();
