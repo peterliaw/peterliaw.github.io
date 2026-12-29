@@ -86,8 +86,12 @@ table.r th{color:var(--mut);font-weight:400;font-size:13px}
         <span id="mapBox" hidden>作答單元 <select id="code" aria-label="作答單元"></select></span>
         <button class="btn" type="button" id="btnReload">重新整理</button>
       </div>
+      <div class="note2" id="bkBox">
+        <b>整包下載（備份）</b>：一次下載所有課程、所有單元的每一份作答（學生每送出一次就有一筆），加上各門課的學號名單，存成一個壓縮檔。建議每週或學期末下載一次，存到自己的電腦或雲端硬碟。
+        <div style="margin-top:8px"><button class="btn main" type="button" id="btnBackup">整包下載</button> <span id="bkMsg" class="hint"></span></div>
+      </div>
       <div id="units"></div>
-      <p class="hint">每個單元的中文版和英文版是同一份作業：發布一次兩種版本同時適用，學生交哪一版都算，下載的 CSV 和「查看紀錄」會標出交的是中文版還是英文版。期限一律是台北時間。過了期限學生還是可以交，系統照收，標「遲交」；學生重交時，用最新一次的時間判斷。下載的 CSV 有「狀態」欄（準時、遲交、未交、未設期限）和第一次、最新一次的送出時間。</p>
+      <p class="hint">每個單元的中文版和英文版是同一份作業：發布一次兩種版本同時適用，學生交哪一版都算，下載的 CSV 和「查看紀錄」會標出交的是中文版還是英文版。期限一律是台北時間。過了期限學生還是可以交，系統照收，標「遲交」；學生重交時，用最新一次的時間判斷。下載的 CSV 有「狀態」欄（準時、遲交、未交、未設期限）和送出時間。送出時間是系統收到答案的時間（台北，到秒），由資料庫自己記，學生改不了。</p>
     </div>
 
     <div id="paneR" hidden>
@@ -158,6 +162,13 @@ table.r th{color:var(--mut);font-weight:400;font-size:13px}
   }
   function fromTaipeiInput(v){ return v ? v + ":00+08:00" : null; }
   function defaultDue(){ var d = new Date(Date.now() + 7*864e5); return toTaipeiInput(d.toISOString()).slice(0,10) + "T23:59"; }
+  // 送出時間：系統收到的時間，台北，到秒（2026/12/29 14:55:03）
+  function tsec(iso){
+    if (!iso) return "";
+    var p = {}; new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Taipei",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false})
+      .formatToParts(new Date(iso)).forEach(function(x){ p[x.type] = x.value; });
+    return p.year + "/" + p.month + "/" + p.day + " " + (p.hour === "24" ? "00" : p.hour) + ":" + p.minute + ":" + p.second;
+  }
   function csvCell(v){ v = v == null ? "" : String(v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
   function saveCsv(lines, name){
     var text = "\ufeff" + lines.map(function(l){ return l.join(","); }).join("\r\n") + "\r\n";
@@ -266,33 +277,120 @@ table.r th{color:var(--mut);font-weight:400;font-size:13px}
     call("ans_t_export", { p_unit: u.unit_key, p_all: true, p_course_id: c.course_id }).then(function(rows){
       box.textContent = "";
       var t = el("table","r"), h = el("tr");
-      ["學號","送出時間","狀態","交的是哪一版",""].forEach(function(x){ h.appendChild(el("th",null,x)); }); t.appendChild(h);
+      ["學號","送出時間（系統收到，台北）","狀態","交的是哪一版",""].forEach(function(x){ h.appendChild(el("th",null,x)); }); t.appendChild(h);
       rows.forEach(function(r){
         var tr = el("tr"), st = el("td"), act = el("td");
         st.appendChild(statusTag(r.status));
         act.appendChild(btn("刪除", "danger small", function(){
-          if (!confirm("刪除 " + r.sid + " 在 " + ANS.fmtTime(r.submitted_at,"zh") + " 送出的這一份作答？\n刪除後無法復原。")) return;
+          if (!confirm("刪除 " + r.sid + " 在 " + tsec(r.submitted_at) + " 送出的這一份作答？\n刪除後無法復原。")) return;
           call("ans_t_delete_submission", { p_id: r.submission_id }).then(onCourseA).catch(fail("刪除失敗："));
         }));
-        tr.appendChild(el("td",null,r.sid)); tr.appendChild(el("td",null,ANS.fmtTime(r.submitted_at,"zh")));
+        tr.appendChild(el("td",null,r.sid)); tr.appendChild(el("td",null,tsec(r.submitted_at)));
         tr.appendChild(st); tr.appendChild(el("td",null,r.lang === "en" ? "英文版" : "中文版")); tr.appendChild(act);
         t.appendChild(tr);
       });
       box.appendChild(t);
     }).catch(function(e){ box.textContent = ""; fail("讀取失敗：")(e); });
   }
+  function unitLines(rows, qs, all){
+    var head = all
+      ? ["學號","狀態","繳交期限（台北）","送出時間（系統收到，台北）","第幾次送出","交的是哪一版（中文版／英文版）"]
+      : ["學號","狀態","繳交期限（台北）","第一次送出（系統收到，台北）","最新送出（系統收到，台北）","送出次數","交的是哪一版（中文版／英文版）"];
+    head = head.concat(qs.map(function(q,i){ return "第" + (i+1) + "題｜" + q; }));
+    var nth = {};
+    return [head.map(csvCell)].concat((rows || []).map(function(r){
+      var lang = r.lang ? (r.lang === "en" ? "英文版" : "中文版") : "";
+      var cols = all
+        ? [r.sid, r.status, tsec(r.due_at), tsec(r.submitted_at), (nth[r.sid] = (nth[r.sid] || 0) + 1), lang]
+        : [r.sid, r.status, tsec(r.due_at), tsec(r.first_at), tsec(r.submitted_at), r.times, lang];
+      return cols.concat(qs.map(function(_,i){ return (r.answers || [])[i] || ""; })).map(csvCell);
+    }));
+  }
   function dl(c, u, all, b){
     var label = b.textContent; b.disabled = true; b.textContent = "準備中…";
     call("ans_t_export", { p_unit: u.unit_key, p_all: all, p_course_id: c.course_id }).then(function(rows){
-      var qs = u.questions || [];
-      var head = ["學號","狀態","繳交期限（台北）","第一次送出","最新送出","送出次數","交的是哪一版（中文版／英文版）"].concat(qs.map(function(q,i){ return "第" + (i+1) + "題｜" + q; }));
-      var lines = [head.map(csvCell)].concat((rows || []).map(function(r){
-        return [r.sid, r.status, r.due_at ? ANS.fmtTime(r.due_at,"zh") : "", r.first_at ? ANS.fmtTime(r.first_at,"zh") : "",
-                r.submitted_at ? ANS.fmtTime(r.submitted_at,"zh") : "", r.times, r.lang ? (r.lang === "en" ? "英文版" : "中文版") : ""]
-          .concat(qs.map(function(_,i){ return (r.answers || [])[i] || ""; })).map(csvCell);
-      }));
-      saveCsv(lines, "answers_" + u.unit_key + (all ? "_all_" : "_latest_") + stamp() + ".csv");
+      saveCsv(unitLines(rows, u.questions || [], all), "answers_" + u.unit_key + (all ? "_all_" : "_latest_") + stamp() + ".csv");
     }).catch(fail("下載失敗：")).then(function(){ b.disabled = false; b.textContent = label; });
+  }
+
+  // ---------- 整包下載（備份）：所有單元的每一份作答＋各門課名單，打成一個 zip ----------
+  function csvText(lines){ return "\ufeff" + lines.map(function(l){ return l.join(","); }).join("\r\n") + "\r\n"; }
+  function safeName(t){ return String(t || "").replace(/[\\\/:*?"<>|\r\n\t]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 40); }
+  var CRC = (function(){ var t = [], c, n, k; for (n = 0; n < 256; n++) { c = n; for (k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  function crc32(b){ var c = 0xFFFFFFFF; for (var i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  // 不壓縮的 zip（Windows 檔案總管可直接打開；檔名用 UTF-8）
+  function makeZip(files){
+    var enc = new TextEncoder(), parts = [], cen = [], off = 0, now = new Date();
+    var dt = ((now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1)) & 0xFFFF,
+        dd = (((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate()) & 0xFFFF;
+    files.forEach(function(f){
+      var name = enc.encode(f.name), data = enc.encode(f.text), crc = crc32(data);
+      var h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+      h.setUint16(10, dt, true); h.setUint16(12, dd, true); h.setUint32(14, crc, true);
+      h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, name.length, true); h.setUint16(28, 0, true);
+      parts.push(h.buffer, name, data);
+      var c = new DataView(new ArrayBuffer(46));
+      c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true);
+      c.setUint16(12, dt, true); c.setUint16(14, dd, true); c.setUint32(16, crc, true);
+      c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, name.length, true);
+      c.setUint16(30, 0, true); c.setUint16(32, 0, true); c.setUint16(34, 0, true); c.setUint16(36, 0, true); c.setUint32(38, 0, true); c.setUint32(42, off, true);
+      cen.push(c.buffer, name);
+      off += 30 + name.length + data.length;
+    });
+    var csize = cen.reduce(function(a, x){ return a + x.byteLength; }, 0);
+    var e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true);
+    e.setUint32(12, csize, true); e.setUint32(16, off, true);
+    return new Blob(parts.concat(cen, [e.buffer]), { type: "application/zip" });
+  }
+  function backup(){
+    var b = $("btnBackup"), msg = $("bkMsg");
+    b.disabled = true; msg.textContent = "準備中…"; $("mainErr").textContent = "";
+    var files = [], all = [], maxQ = 0, totalSubs = 0;
+    call("ans_t_units", {}).then(function(units){
+      var todo = (units || []).filter(function(u){ return u.submissions > 0; }), i = 0;
+      function next(){
+        if (i >= todo.length) return Promise.resolve();
+        var u = todo[i++];
+        msg.textContent = "讀取作答 " + i + "／" + todo.length + "…";
+        return call("ans_t_export", { p_unit: u.unit_key, p_all: true, p_course_id: null }).then(function(rows){
+          rows = rows || []; totalSubs += rows.length;
+          var qs = u.questions || []; maxQ = Math.max(maxQ, qs.length);
+          files.push({ name: "作答/" + u.unit_key + "_" + safeName(u.title) + ".csv", text: csvText(unitLines(rows, qs, true)) });
+          var nth = {};
+          rows.forEach(function(r){
+            all.push({ cols: [u.course_name, u.unit_key, u.chapter, u.title, r.sid, tsec(r.submitted_at),
+                       (nth[r.sid] = (nth[r.sid] || 0) + 1), r.status, tsec(r.due_at), r.lang === "en" ? "英文版" : "中文版"],
+                       ans: r.answers || [] });
+          });
+          return next();
+        });
+      }
+      return next();
+    }).then(function(){
+      msg.textContent = "讀取名單…";
+      return Promise.all(COURSES.map(function(c){
+        return call("ans_t_roster", { p_course_id: c.course_id }).then(function(rows){
+          var lines = [["學號","最近一次交作答（系統收到，台北）"].map(csvCell)].concat((rows || []).map(function(r){ return [r.sid, tsec(r.last_submit)].map(csvCell); }));
+          files.push({ name: "名單/" + safeName(c.term + "_" + c.course_name) + "_" + c.course_id.slice(0, 6) + ".csv", text: csvText(lines) });
+        });
+      }));
+    }).then(function(){
+      var head = ["課程","單元代號","章","單元名稱","學號","送出時間（系統收到，台北）","第幾次送出","狀態","繳交期限（台北）","交的是哪一版（中文版／英文版）"];
+      for (var q = 1; q <= maxQ; q++) head.push("第" + q + "題");
+      var lines = [head.map(csvCell)].concat(all.map(function(x){
+        var row = x.cols.slice(); for (var q = 0; q < maxQ; q++) row.push(x.ans[q] || ""); return row.map(csvCell);
+      }));
+      files.unshift({ name: "00_全部作答總表.csv", text: csvText(lines) });
+      files.unshift({ name: "00_說明.txt", text: "\ufeff課堂作答 整包下載（備份）\r\n下載時間（台北）：" + tsec(new Date().toISOString()) +
+        "\r\n\r\n00_全部作答總表.csv：所有單元的每一份作答，一份一列。\r\n作答資料夾：每個單元一個檔，有題目文字。\r\n名單資料夾：每門課的學號。\r\n\r\n" +
+        "送出時間是系統收到答案的時間，由資料庫記錄，學生改不了。\r\n狀態用最新一次送出和繳交期限比對（準時／遲交／未設期限）。\r\n學生密碼在系統裡只存加密後的樣子，所以不在備份裡；忘記的話在老師頁按「重設」即可。\r\n" });
+      var z = makeZip(files), a = document.createElement("a");
+      a.href = URL.createObjectURL(z); a.download = "answers_backup_" + stamp() + ".zip"; document.body.appendChild(a); a.click();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+      msg.textContent = "已下載：" + totalSubs + " 份作答、" + COURSES.length + " 門課的名單。";
+    }).catch(function(e){ msg.textContent = ""; fail("整包下載失敗：")(e); }).then(function(){ b.disabled = false; });
   }
 
   // ---------- 學生名單與密碼 ----------
@@ -418,6 +516,7 @@ table.r th{color:var(--mut);font-weight:400;font-size:13px}
     call("ans_t_set_course_code", { p_course_id: c.course_id, p_code: $("code").value }).then(loadAll).catch(fail("設定失敗："));
   };
   $("btnReload").onclick = loadAll;
+  $("btnBackup").onclick = backup;
 
   $("btnLogin").onclick = function(){
     $("loginErr").textContent = "";
