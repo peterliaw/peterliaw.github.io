@@ -26,11 +26,14 @@
   };
   LB.isHttps = function (u) { return /^https:\/\/[^\s]+$/.test(String(u || '')); };
   var WEEK = ['日', '一', '二', '三', '四', '五', '六'];
-  LB.fmtTime = function (iso) {
+  var WEEK_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  // lang 不給或 'zh'＝中文；'en'＝英文（學生頁一鍵切換用）
+  LB.fmtTime = function (iso, lang) {
     var d = new Date(iso);
     if (isNaN(d)) return '';
     function p(n) { return n < 10 ? '0' + n : '' + n; }
-    return (d.getMonth() + 1) + '/' + d.getDate() + '（' + WEEK[d.getDay()] + '） ' + p(d.getHours()) + ':' + p(d.getMinutes());
+    var w = lang === 'en' ? ' (' + WEEK_EN[d.getDay()] + ')' : '（' + WEEK[d.getDay()] + '）';
+    return (d.getMonth() + 1) + '/' + d.getDate() + w + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
   };
   LB.boardUrl = function (code) {
     var base = cfg.SITE_BASE || new URL('./', location.href).href;
@@ -101,9 +104,9 @@
     var d = LB.fmtDate(b.event_date);
     return d ? b.course_name + '｜' + d : b.course_name;
   };
-  LB.boardSub = function (b) {
+  LB.boardSub = function (b, lang) {
     if (!b) return '';
-    if (b.term) return b.term + ' 學期';
+    if (b.term) return lang === 'en' ? 'Semester ' + b.term : b.term + ' 學期';
     var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(b.event_date || ''));
     return m ? m[1] + '/' + (+m[2]) + '/' + (+m[3]) : '';
   };
@@ -118,6 +121,20 @@
     { id: 'o2', type: 'text', text: '建議改進的地方' },
     { id: 'o3', type: 'text', text: '其他想說的' }
   ];
+  // 預設題目的英文版：只翻和預設題目一字不差的題目，老師自己改過或新增的題目照原文顯示
+  var SURVEY_EN = {
+    '課程內容對我有幫助': 'The course content was helpful to me',
+    '講師表達清楚': 'The instructor explained things clearly',
+    '時間安排適當': 'The time was well arranged',
+    '整體而言，我對這次課程感到滿意': 'Overall, I am satisfied with this course',
+    '我願意推薦這門課給別人': 'I would recommend this course to others',
+    '最有收穫的地方': 'What I gained the most from',
+    '建議改進的地方': 'What could be improved',
+    '其他想說的': 'Anything else you would like to say'
+  };
+  LB.surveyText = function (text, lang) {
+    return lang === 'en' && SURVEY_EN[String(text || '').trim()] || text;
+  };
   // 這支手機的隨機記號：只用來擋重複填答，不含任何個人資料
   LB.deviceToken = function () {
     var t = null;

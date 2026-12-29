@@ -16,9 +16,12 @@
       <h1 id="course">課程公告</h1>
       <div class="sub" id="sub">載入中…</div>
     </div>
+    <div class="tools">
     <button class="btn" id="btnRefresh" type="button" title="立即更新">更新</button>
     <button class="btn" id="btnBig" type="button" title="放大字體" aria-pressed="false">大字</button>
     <button class="btn" id="btnQr" type="button" title="顯示本白板的 QR code">QR</button>
+    <button class="btn lang" id="btnLang" type="button" title="Switch to English" lang="en">EN</button>
+    </div>
   </div>
 </header>
 <main class="wrap">
@@ -32,7 +35,7 @@
   <div class="qrbox" id="qrBox"></div>
   <div class="cap" id="qrCap"></div>
   <div class="url" id="qrUrl"></div>
-  <p>按任何地方關閉</p>
+  <p id="qrClose">按任何地方關閉</p>
 </div>
 <script src="config.js"></script>
 <script src="vendor/qrcode-generator-2.0.4.js"></script>

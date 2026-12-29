@@ -108,3 +108,5 @@ fieldset.sq.missing legend{color:var(--new)}
 .bar .fill{background:var(--accent);height:100%}
 .ans{margin:6px 0;padding:8px 10px;background:var(--bg);border-radius:8px;white-space:pre-wrap;word-break:break-word;font-size:.92em}
 .scr-survey{background:var(--accent);color:var(--accent-ink);border-radius:10px;padding:10px 16px;font-size:clamp(18px,2vw,28px);font-weight:600;margin-top:12px}
+.btn.lang{font-weight:600;min-width:52px}
+header.top .tools{display:flex;gap:8px;flex:0 0 auto;margin-left:auto}
