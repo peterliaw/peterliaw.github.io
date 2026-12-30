@@ -89,6 +89,7 @@ table.r th{color:var(--mut);font-weight:400;font-size:13px}
       <div class="note2" id="bkBox">
         <b>整包下載（備份）</b>：一次下載所有課程、所有單元的每一份作答（學生每送出一次就有一筆），加上各門課的學號名單，存成一個壓縮檔。建議每週或學期末下載一次，存到自己的電腦或雲端硬碟。
         <div style="margin-top:8px"><button class="btn main" type="button" id="btnBackup">整包下載</button> <span id="bkMsg" class="hint"></span></div>
+        <div id="gradeTip" style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)"><b>要 Claude 幫忙批改：</b>按「整包下載」，把壓縮檔傳給 Claude，說「幫我預批〇〇單元」。Claude 會先把學號換成代號，每份給一個建議分數和一句理由；你看過再自己定分，分數不會存進這個系統。</div>
       </div>
       <div id="units"></div>
       <p class="hint">每個單元的中文版和英文版是同一份作業：發布一次兩種版本同時適用，學生交哪一版都算，下載的 CSV 和「查看紀錄」會標出交的是中文版還是英文版。期限一律是台北時間。過了期限學生還是可以交，系統照收，標「遲交」；學生重交時，用最新一次的時間判斷。下載的 CSV 有「狀態」欄（準時、遲交、未交、未設期限）和送出時間。送出時間是系統收到答案的時間（台北，到秒），由資料庫自己記，學生改不了。</p>
