@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>同儕互評</title>
+<link rel="stylesheet" href="../answer/assets/app.css">
+<style>
+input[type=password]{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+.lang{float:right;font-size:14px;color:#fff;border:1px solid rgba(255,255,255,.6);border-radius:999px;padding:2px 12px;text-decoration:none}
+.whoLine{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.whoLine button{background:#fff;color:var(--navy);border:1px solid var(--navy);padding:6px 12px;font-size:14px}
+h2.rt{color:var(--navy);font-size:19px;margin:0 0 4px}
+.rmeta{font-size:14px;color:var(--mut)}
+.prog{font-size:15px;margin-top:8px}
+.prog b{color:var(--navy)}
+.grp{border:1px solid var(--line);border-radius:8px;margin-top:12px;background:#fff}
+.grp>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;font-weight:700;color:var(--navy);font-size:17px}
+.grp>summary::-webkit-details-marker{display:none}
+.grp>summary::after{content:"▾";color:var(--mut);font-weight:400}
+.grp[open]>summary::after{content:"▴"}
+.grp .body{padding:0 14px 14px}
+.st{font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;white-space:nowrap;margin-left:auto}
+.st.yes{background:#e7f4ea;color:#1d6b35}
+.st.no{background:#f1f2f6;color:var(--mut)}
+.crit{margin-top:12px}
+.crit .cl{font-weight:700;font-size:15px;margin-bottom:6px}
+.seg{display:flex;gap:6px}
+.seg label{flex:1;min-width:0}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:block;text-align:center;border:1px solid var(--line);border-radius:8px;padding:10px 0;font-size:17px;font-weight:700;color:var(--navy);background:#fff;cursor:pointer}
+.seg input:checked+span{background:var(--navy);color:#fff;border-color:var(--navy)}
+.seg input:focus-visible+span{outline:2px solid var(--gold);outline-offset:1px}
+.scale{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:3px}
+textarea.cm{min-height:96px;margin-top:6px}
+.save{margin-top:12px;width:100%;background:var(--navy);color:#fff;font-size:17px;font-weight:700;padding:12px;border-bottom:3px solid var(--gold)}
+.save:disabled{opacity:.6}
+.okline{color:#1d6b35;font-size:14px;font-weight:700;margin-top:8px}
+.errline{color:var(--err);font-size:14px;margin-top:8px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="lang" id="langLink" href="#"></a>
+  <span class="tag" id="tag"></span>
+  <h1 id="h1"></h1>
+  <div class="meta" id="sub"></div>
+</div></header>
+<main class="wrap">
+  <form class="card" id="f" novalidate hidden>
+    <div class="row">
+      <label class="f" for="sid" id="sid-l"></label>
+      <input type="text" id="sid" autocomplete="off" maxlength="20">
+      <div class="msg" id="sid-msg"></div>
+    </div>
+    <div class="row">
+      <label class="f" for="pin" id="pin-l"></label>
+      <input type="password" id="pin" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off">
+      <div class="msg" id="pin-msg"></div>
+      <label class="hint" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="remember" checked style="width:20px;height:20px"><span id="remember-l"></span></label>
+    </div>
+    <div class="row"><button class="primary" type="submit" id="go"></button></div>
+  </form>
+  <div class="card whoLine" id="whoCard" hidden><b id="asTxt" style="color:var(--navy)"></b><button type="button" id="swap"></button></div>
+  <div class="note" id="privacy"></div>
+  <div id="out"></div>
+  <div class="foot" id="foot"></div>
+</main>
+<script src="../answer/assets/ans-config.js"></script>
+<script src="../answer/assets/ans-common.js"></script>
+<script>
+(function(){
+  var q = new URLSearchParams(location.search);
+  var saved = null; try { saved = localStorage.getItem("ans_lang"); } catch(e){}
+  var lang = q.get("lang") ? (q.get("lang") === "en" ? "en" : "zh") : (saved === "en" ? "en" : "zh");
+  var L = {
+    zh:{ tag:"同儕互評", h1:"替其他組的報告評分", sub:"每組依幾個項目打分數，再寫一句具體的建議。自己的組不用評。",
+         sid:"學號", pin:"密碼（4 位數字，和作答頁同一組）", go:"登入", going:"登入中…",
+         sidMsg:"請填學號", sidBad:"學號只能填英文字母和數字（4 到 15 個字，至少 3 個數字）", pinMsg:"請填老師給你的 4 位數密碼",
+         pinBad:"學號或密碼不對，請再確認一次", locked:"密碼錯太多次，先鎖住 15 分鐘。忘記密碼請找老師重設。", remember:"這是我自己的手機，下次不用再輸入",
+         as:"{sid}", swap:"換人", privacy:"只有老師看得到你的評分。同學看不到是誰評的，也看不到評分結果。",
+         myGroup:"你是 {g}", noGroup:"你不在這次的分組名單上，所有組都可以評。", due:"截止 {t}", nodue:"老師關閉前都可以評",
+         prog:"已評 <b>{d}</b> / {n} 組", done:"已評", todo:"還沒評", low:"很弱", high:"很好", cmt:"給這組一句具體的建議", cmtOpt:"給這組的建議（可不填）",
+         cmtPh:"例如：結論很清楚，但成本的數字可以再補來源。", save:"送出這組", update:"更新這組", saving:"送出中…",
+         saved:"已送出（{t}），截止前可以再改。", needAll:"每個項目都要選一個分數。", needCmt:"請寫一句建議再送出。",
+         closed:"這次互評已經關閉，沒辦法再送出。", own:"自己的組不能評。", notIn:"你不在這門課的名單上，請找老師。",
+         none:"目前沒有開放的互評。老師開放後，重新整理這一頁就會出現。", net:"現在連不上，請稍後再試。", other:"English",
+         reload:"重新整理", foot:"同儕互評｜只存學號，不存姓名", title:"同儕互評" },
+    en:{ tag:"Peer Review", h1:"Rate the other groups' presentations", sub:"Score each group on a few items and write one concrete suggestion. You don't rate your own group.",
+         sid:"Student ID", pin:"Password (4 digits, same as the answer pages)", go:"Sign in", going:"Signing in…",
+         sidMsg:"Please enter your student ID", sidBad:"Use letters and numbers only (4 to 15 characters, at least 3 digits).", pinMsg:"Please enter the 4-digit password from your teacher",
+         pinBad:"Student ID or password is incorrect. Please check again.", locked:"Too many wrong tries. Locked for 15 minutes. If you forgot your password, ask your teacher to reset it.", remember:"This is my own phone; remember me",
+         as:"{sid}", swap:"Switch", privacy:"Only your teacher can see your ratings. Classmates can't see who rated them or the results.",
+         myGroup:"You are in {g}", noGroup:"You're not on this grouping list, so you can rate every group.", due:"Closes {t}", nodue:"Open until your teacher closes it",
+         prog:"Rated <b>{d}</b> of {n} groups", done:"Rated", todo:"Not yet", low:"Weak", high:"Excellent", cmt:"One concrete suggestion for this group", cmtOpt:"Suggestion for this group (optional)",
+         cmtPh:"e.g. The conclusion was clear, but the cost figures need a source.", save:"Submit for this group", update:"Update this group", saving:"Submitting…",
+         saved:"Submitted ({t}). You can change it before it closes.", needAll:"Please choose a score for every item.", needCmt:"Please write a suggestion before submitting.",
+         closed:"This peer review is closed and can't take more answers.", own:"You can't rate your own group.", notIn:"You're not on this course's list. Please ask your teacher.",
+         none:"No peer review is open right now. Reload this page after your teacher opens one.", net:"Can't connect right now. Please try again later.", other:"中文",
+         reload:"Reload", foot:"Peer review | Student IDs only, no names", title:"Peer review" }
+  }[lang];
+  var $ = function(id){ return document.getElementById(id); };
+  function el(tag, cls, txt){ var e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; }
+  document.documentElement.lang = lang === "en" ? "en" : "zh-Hant";
+  document.title = L.title;
+  $("tag").textContent = L.tag; $("h1").textContent = L.h1; $("sub").textContent = L.sub;
+  $("sid-l").textContent = L.sid; $("pin-l").textContent = L.pin; $("remember-l").textContent = L.remember;
+  $("go").textContent = L.go; $("foot").textContent = L.foot; $("swap").textContent = L.swap; $("privacy").textContent = L.privacy;
+  var other = new URL(location.href); other.searchParams.set("lang", lang === "en" ? "zh" : "en");
+  $("langLink").textContent = L.other; $("langLink").href = other.toString();
+  $("langLink").addEventListener("click", function(){ try { localStorage.setItem("ans_lang", lang === "en" ? "zh" : "en"); } catch(e){} });
+  ["sid","pin"].forEach(function(id){ $(id).addEventListener("input", function(){ $(id).classList.remove("bad"); $(id+"-msg").style.display="none"; }); });
+
+  function bad(id, msg){ $(id).classList.add("bad"); $(id+"-msg").textContent = msg; $(id+"-msg").style.display = "block"; }
+  function card(msg){ var c = el("div","card"), p = el("p",null,msg); p.style.margin = "0"; c.appendChild(p); return c; }
+  function paint(){
+    var t = ANS.getToken();
+    $("f").hidden = !!t; $("whoCard").hidden = !t;
+    if (t) $("asTxt").textContent = L.as.replace("{sid}", t.sid); else $("out").textContent = "";
+  }
+
+  // 每一組的評分表
+  function groupBox(round, g, onSaved){
+    var d = el("details","grp"), sm = el("summary"), mine = g.mine;
+    sm.appendChild(el("span",null,g.name));
+    var st = el("span","st " + (mine ? "yes" : "no"), mine ? L.done : L.todo); sm.appendChild(st);
+    d.appendChild(sm);
+    var body = el("div","body"), name = "r" + round.round_id.slice(0,8) + "g" + g.group_id.slice(0,8);
+    round.criteria.forEach(function(c){
+      var w = el("div","crit"), lab = el("div","cl", lang === "en" ? (c.en || c.zh) : c.zh), seg = el("div","seg");
+      seg.setAttribute("role","radiogroup"); seg.setAttribute("aria-label", lab.textContent);
+      for (var i = 1; i <= round.scale_max; i++) {
+        var l = el("label"), inp = document.createElement("input"); inp.type = "radio"; inp.name = name + c.key; inp.value = String(i);
+        if (mine && mine.scores && Number(mine.scores[c.key]) === i) inp.checked = true;
+        l.appendChild(inp); l.appendChild(el("span",null,String(i))); seg.appendChild(l);
+      }
+      var sc = el("div","scale"); sc.appendChild(el("span",null,"1 " + L.low)); sc.appendChild(el("span",null,round.scale_max + " " + L.high));
+      w.appendChild(lab); w.appendChild(seg); w.appendChild(sc); body.appendChild(w);
+    });
+    var cl = el("div","crit"); cl.appendChild(el("label","cl", round.require_comment ? L.cmt : L.cmtOpt));
+    var ta = el("textarea","cm"); ta.maxLength = 600; ta.placeholder = L.cmtPh; ta.value = (mine && mine.comment) || "";
+    ta.setAttribute("aria-label", round.require_comment ? L.cmt : L.cmtOpt);
+    cl.appendChild(ta); body.appendChild(cl);
+    var b = el("button","save", mine ? L.update : L.save); b.type = "button";
+    var msg = el("div", mine ? "okline" : "errline", mine ? L.saved.replace("{t}", ANS.fmtTime(mine.at, lang)) : "");
+    body.appendChild(b); body.appendChild(msg); d.appendChild(body);
+    b.onclick = function(){
+      var t = ANS.getToken(); if (!t) { paint(); return; }
+      var scores = {}, ok = true;
+      round.criteria.forEach(function(c){
+        var x = body.querySelector('input[name="' + name + c.key + '"]:checked');
+        if (x) scores[c.key] = Number(x.value); else ok = false;
+      });
+      msg.className = "errline";
+      if (!ok) { msg.textContent = L.needAll; return; }
+      if (round.require_comment && !ta.value.trim()) { msg.textContent = L.needCmt; ta.focus(); return; }
+      b.disabled = true; b.textContent = L.saving; msg.textContent = "";
+      ANS.rpc("hub_peer_s_submit", { p_token: t.token, p_round: round.round_id, p_group: g.group_id, p_scores: scores, p_comment: ta.value, p_lang: lang })
+        .then(function(r){
+          g.mine = { scores: scores, comment: ta.value, at: r && r.at };
+          msg.className = "okline"; msg.textContent = L.saved.replace("{t}", ANS.fmtTime(r && r.at, lang));
+          st.className = "st yes"; st.textContent = L.done; b.textContent = L.update; onSaved();
+        })
+        .catch(function(e){
+          b.textContent = g.mine ? L.update : L.save;
+          if (e.code === "unauthorized") { ANS.clearToken(); paint(); return; }
+          msg.textContent = e.code === "closed" ? L.closed : e.code === "own_group" ? L.own : e.code === "not_in_course" ? L.notIn
+                          : e.code === "comment_required" ? L.needCmt : (e.code === "score_required" || e.code === "bad_score") ? L.needAll : L.net;
+        })
+        .then(function(){ b.disabled = false; });
+    };
+    return d;
+  }
+
+  function render(rounds){
+    var out = $("out"); out.textContent = "";
+    if (!rounds || !rounds.length) {
+      var c = card(L.none), rb = el("button","ghost",L.reload); rb.type = "button"; rb.onclick = load; c.appendChild(rb); out.appendChild(c); return;
+    }
+    rounds.forEach(function(r){
+      var c = el("div","card");
+      c.appendChild(el("div","rmeta", r.course_name));
+      c.appendChild(el("h2","rt", lang === "en" ? (r.title_en || r.title) : r.title));
+      c.appendChild(el("div","rmeta", r.closes_at ? L.due.replace("{t}", ANS.fmtTime(r.closes_at, lang)) : L.nodue));
+      c.appendChild(el("div","rmeta", r.my_group ? L.myGroup.replace("{g}", r.my_group) : L.noGroup));
+      var prog = el("div","prog");
+      function upd(){ var d = r.groups.filter(function(g){ return !!g.mine; }).length;
+        prog.innerHTML = L.prog.replace("{d}", d).replace("{n}", r.groups.length); }
+      upd(); c.appendChild(prog);
+      var firstTodo = true;
+      r.groups.forEach(function(g){
+        var box = groupBox(r, g, upd);
+        if (!g.mine && firstTodo) { box.open = true; firstTodo = false; }
+        c.appendChild(box);
+      });
+      out.appendChild(c);
+    });
+  }
+  function load(){
+    var t = ANS.getToken(); if (!t) return;
+    ANS.rpc("hub_peer_s_tasks", { p_token: t.token }).then(render).catch(function(e){
+      if (e.code === "unauthorized") { ANS.clearToken(); paint(); }
+      else { $("out").textContent = ""; $("out").appendChild(card(L.net)); }
+    });
+  }
+  var busy = false;
+  $("f").addEventListener("submit", function(ev){
+    ev.preventDefault(); if (busy) return;
+    var sid = ANS.normSid($("sid").value), pin = ANS.normPin($("pin").value), ok = true;
+    if (!sid) { bad("sid", L.sidMsg); ok = false; } else if (!ANS.sidOk(sid)) { bad("sid", L.sidBad); ok = false; }
+    if (!ANS.pinOk(pin)) { bad("pin", L.pinMsg); ok = false; }
+    if (!ok) return;
+    busy = true; $("go").disabled = true; $("go").textContent = L.going;
+    ANS.login(sid, pin, $("remember").checked)
+      .then(function(){ $("pin").value = ""; paint(); load(); })
+      .catch(function(e){
+        $("pin").value = "";
+        if (e.code === "unauthorized") bad("pin", L.pinBad);
+        else if (e.code === "locked") bad("pin", L.locked);
+        else { $("out").textContent = ""; $("out").appendChild(card(L.net)); }
+      })
+      .then(function(){ busy = false; $("go").disabled = false; $("go").textContent = L.go; });
+  });
+  $("swap").addEventListener("click", function(){ ANS.clearToken(); $("sid").value = ""; paint(); $("sid").focus(); });
+  paint(); load();
+})();
+</script>
+</body>
+</html>

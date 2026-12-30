@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>同儕互評｜老師</title>
+<link rel="stylesheet" href="../../answer/assets/app.css">
+<style>
+.wrap{max-width:900px}
+input.i,select.i,textarea.i{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:6px;padding:10px 12px;margin-bottom:12px;background:#fff}
+textarea.i{min-height:150px;line-height:1.5}
+.err{color:var(--err);font-size:14px;margin-top:8px}
+.okmsg{color:#1d6b35;font-size:15px;margin-top:8px;font-weight:700}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;font-size:14px;color:var(--mut)}
+.top select{font:inherit;font-size:15px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;max-width:100%}
+.btn{background:#fff;color:var(--navy);border:1px solid var(--navy);padding:8px 12px;font-size:15px}
+.btn.main{background:var(--navy);color:#fff}
+.btn.danger{color:var(--err);border-color:var(--err)}
+.btn.small{padding:4px 10px;font-size:14px}
+.btn:disabled{opacity:.5}
+.btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tabs button{flex:1;background:#fff;color:var(--navy);border:1px solid var(--line);padding:10px;font-size:16px;font-weight:700}
+.tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+h2.cn{color:var(--navy);margin:0 0 8px;font-size:20px}
+h3.sn{color:var(--navy);margin:0 0 4px;font-size:17px}
+.item{border-top:1px solid var(--line);padding:14px 0}
+.item:first-of-type{border-top:0;padding-top:4px}
+.pub{display:inline-block;font-size:13px;border-radius:999px;padding:1px 10px;background:#e7f4ea;color:#1d6b35;font-weight:700}
+.unpub{display:inline-block;font-size:13px;border-radius:999px;padding:1px 10px;background:#f1f2f6;color:var(--mut)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0 12px}
+.chk{display:flex;flex-wrap:wrap;gap:6px 14px;margin:4px 0 12px}
+.chk label{display:flex;gap:6px;align-items:center;font-size:15px}
+.chk input{width:18px;height:18px}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:start}
+.crow input{margin-bottom:8px}
+.scroll{overflow-x:auto}
+table.r{width:100%;border-collapse:collapse;font-size:15px}
+table.r th,table.r td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+table.r th{color:var(--mut);font-weight:400;font-size:13px;white-space:nowrap}
+table.r td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.r td.cm{min-width:220px;white-space:pre-wrap}
+.big{font-size:18px;font-weight:700;color:var(--navy)}
+.bar{height:8px;border-radius:4px;background:#e9ebf2;margin-top:4px;min-width:60px}
+.bar i{display:block;height:100%;border-radius:4px;background:var(--gold)}
+.mem{font-size:13px;color:var(--mut)}
+.note2{background:#fff8ec;border-left:4px solid var(--gold);padding:10px 12px;border-radius:6px;font-size:15px;margin:12px 0}
+.url{font-family:ui-monospace,Consolas,monospace;font-size:14px;background:#f1f2f6;border-radius:6px;padding:4px 8px;word-break:break-all}
+details.more>summary{cursor:pointer;color:var(--navy);font-weight:700;margin:10px 0}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <span class="tag">老師</span>
+  <h1>同儕互評（組間互評）</h1>
+  <div class="meta">匯入分組、開互評回合、看各組平均和每一份評分。結果只有你看得到，系統不會換算成分數。</div>
+</div></header>
+<main class="wrap">
+  <section class="card" id="vLogin" hidden>
+    <p style="margin-top:0">用白板的老師帳號登入（和作答頁老師頁同一組）。</p>
+    <label class="f" for="email">信箱</label>
+    <input class="i" id="email" type="email" autocomplete="username" inputmode="email">
+    <label class="f" for="pw">密碼</label>
+    <input class="i" id="pw" type="password" autocomplete="current-password">
+    <button class="primary" id="btnLogin" type="button">登入</button>
+    <div class="err" id="loginErr"></div>
+  </section>
+
+  <section id="vMain" hidden>
+    <div class="top"><span id="who"></span><span class="btns"><button class="btn" type="button" id="btnReload">重新整理</button><button class="btn" type="button" id="btnOut">登出</button></span></div>
+    <div class="top"><span>課程 <select id="course" aria-label="課程"></select></span></div>
+    <div class="note2" id="noCourse" hidden>還沒有課程。請先到作答頁的老師頁「學生名單與密碼」匯入這門課的學號名單，學生用同一組學號和密碼登入互評。</div>
+    <div class="tabs" id="tabs"><button type="button" id="tabR" class="on">互評回合與結果</button><button type="button" id="tabG">分組</button></div>
+
+    <div id="paneR">
+      <div class="card" id="resCard" hidden>
+        <div class="top" style="margin-bottom:6px"><h2 class="cn" id="resTitle" style="margin:0"></h2><button class="btn small" type="button" id="btnResClose">收起</button></div>
+        <div id="resBody"></div>
+      </div>
+      <div class="card">
+        <h2 class="cn">互評回合</h2>
+        <p class="hint" style="margin-top:0">學生的網址都一樣：<span class="url" id="stuUrl"></span>　登入後只會看到開放中、而且是他修的課的互評。</p>
+        <div id="rounds"></div>
+      </div>
+      <div class="card">
+        <h2 class="cn" id="formTitle">開一個互評回合</h2>
+        <div id="needSet" class="note2" hidden>這門課還沒有分組，請先到「分組」匯入。</div>
+        <div id="rForm">
+          <div class="two">
+            <div><label class="f" for="fTitle">名稱（中文）</label><input class="i" id="fTitle" placeholder="例：期末報告互評（第 1～4 組）"></div>
+            <div><label class="f" for="fTitleEn">名稱（英文，可不填）</label><input class="i" id="fTitleEn" placeholder="e.g. Final presentations, groups 1-4"></div>
+          </div>
+          <label class="f" for="fSet">用哪一次分組</label>
+          <select class="i" id="fSet"></select>
+          <label class="f">這次要被評的組（今天報告的組）</label>
+          <div class="chk" id="fGroups"></div>
+          <label class="f">評分項目（1 到 5 分；最多 6 項）</label>
+          <div id="fCrit"></div>
+          <button class="btn small" type="button" id="btnAddCrit">＋ 加一項</button>
+          <div class="chk" style="margin-top:12px"><label><input type="checkbox" id="fCmt" checked>每組都要寫一句建議</label></div>
+          <div class="two">
+            <div><label class="f" for="fDue">截止時間（台北時間，可不設）</label><input class="i" id="fDue" type="datetime-local"></div>
+            <div><label class="f">狀態</label><div class="chk"><label><input type="checkbox" id="fOpen" checked>建立後馬上開放</label></div></div>
+          </div>
+          <div class="btns"><button class="btn main" type="button" id="btnSave">建立互評回合</button><button class="btn" type="button" id="btnCancel" hidden>取消修改</button></div>
+          <div class="err" id="fErr"></div><div class="okmsg" id="fOk"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="paneG" hidden>
+      <div class="card">
+        <h2 class="cn">匯入分組</h2>
+        <p class="hint" style="margin-top:0">從 Excel 複製「學號」和「組別」兩欄貼上，一行一位。學號要已經在這門課的名單上。每匯入一次就存成一個新的分組；之後換組再匯入一次，以前的互評照舊對應以前的組。</p>
+        <label class="f" for="gTitle">這次分組的名稱</label>
+        <input class="i" id="gTitle" placeholder="例：期末專題分組">
+        <label class="f" for="gText">學號與組別</label>
+        <textarea class="i" id="gText" placeholder="M1234567	第1組&#10;M1234568	第1組&#10;M1234569	第2組"></textarea>
+        <div class="hint" id="gCount" style="margin:-6px 0 10px"></div>
+        <button class="btn main" type="button" id="btnImport">匯入分組</button>
+        <div class="err" id="gErr"></div><div class="okmsg" id="gOk"></div>
+      </div>
+      <div class="card">
+        <h2 class="cn">這門課的分組</h2>
+        <div id="sets"></div>
+      </div>
+    </div>
+    <div class="err" id="mainErr"></div>
+  </section>
+</main>
+<script src="../../answer/assets/ans-config.js"></script>
+<script src="../../answer/assets/ans-common.js"></script>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  function el(tag, cls, txt){ var e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; }
+  function btn(txt, cls, fn){ var b = el("button", "btn" + (cls ? " " + cls : ""), txt); b.type = "button"; b.onclick = fn; return b; }
+  var KEY = "ans_teacher_session", S = null, COURSES = [], SETS = [], ROUNDS = [], EDIT = null, RES = null;
+  try { S = JSON.parse(sessionStorage.getItem(KEY) || "null"); } catch(e){}
+  if (S && S.exp < Date.now()) S = null;
+  var DEF = [{zh:"內容與分析",en:"Content and analysis"},{zh:"簡報與表達",en:"Presentation and delivery"},{zh:"回答問題",en:"Answering questions"}];
+  var ERR = { no_course:"找不到這門課，請重新整理。", title_required:"請填名稱。", empty_groups:"沒有讀到任何學號和組別。", group_required:"有一行沒有組別。",
+              no_set:"請先選分組。", no_targets:"至少要勾一組。", criteria_locked:"已經有學生評過，評分項目不能再改（可以改名稱、組別、截止時間）。",
+              too_many_criteria:"評分項目最多 6 項。", not_found:"這筆資料已經不在了。", no_round:"找不到這個互評回合，請重新整理。" };
+  var stuUrl = new URL("../", location.href).toString();
+  $("stuUrl").textContent = stuUrl;
+
+  function show(v){ $("vLogin").hidden = v !== "login"; $("vMain").hidden = v !== "main"; }
+  function logout(msg){ S = null; try{ sessionStorage.removeItem(KEY); }catch(e){} show("login"); $("loginErr").textContent = msg || ""; }
+  function call(fn, args){
+    if (!S || S.exp < Date.now()) { logout("登入已過期，請再登入一次。"); return Promise.reject(new Error("expired")); }
+    return ANS.rpc(fn, args, S.token).catch(function(e){
+      if (e.code === "not_teacher") logout("這個帳號不是老師帳號。");
+      else if (e.status === 401 || /JWT/i.test(e.message)) logout("登入已過期，請再登入一次。");
+      throw e;
+    });
+  }
+  function errText(e){ return e.net ? "連不上資料庫，請稍後再試" : (ERR[e.code] || e.message); }
+  function toTaipeiInput(iso){
+    if (!iso) return "";
+    var p = {}; new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Taipei",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false})
+      .formatToParts(new Date(iso)).forEach(function(x){ p[x.type] = x.value; });
+    return p.year + "-" + p.month + "-" + p.day + "T" + (p.hour === "24" ? "00" : p.hour) + ":" + p.minute;
+  }
+  function fromTaipeiInput(v){ return v ? v + ":00+08:00" : null; }
+  function tsec(iso){ return iso ? toTaipeiInput(iso).replace("T"," ").replace(/-/g,"/") : ""; }
+  function csvCell(v){ v = v == null ? "" : String(v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+  function saveCsv(rows, name){
+    var text = "\ufeff" + rows.map(function(r){ return r.map(csvCell).join(","); }).join("\r\n") + "\r\n";
+    var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" }));
+    a.download = name; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+  function curCourse(){ return $("course").value; }
+  function courseName(){ var c = COURSES.filter(function(x){ return x.course_id === curCourse(); })[0]; return c ? c.course_name : ""; }
+
+  // ---------- 載入 ----------
+  function loadAll(){
+    $("mainErr").textContent = "";
+    return call("ans_t_courses", {}).then(function(cs){
+      COURSES = cs || []; show("main"); $("who").textContent = "已登入：" + S.email;
+      var sel = $("course"), keep = sel.value; sel.textContent = "";
+      COURSES.forEach(function(c){ var o = el("option", null, c.term + "　" + c.course_name + "（" + c.students + " 人）"); o.value = c.course_id; sel.appendChild(o); });
+      if (keep && COURSES.some(function(c){ return c.course_id === keep; })) sel.value = keep;
+      $("noCourse").hidden = COURSES.length > 0; $("tabs").hidden = !COURSES.length; $("paneR").hidden = !COURSES.length || $("tabG").classList.contains("on"); $("paneG").hidden = !COURSES.length || !$("tabG").classList.contains("on");
+      if (COURSES.length) return loadCourse();
+    }).catch(function(e){ if (!$("vMain").hidden) $("mainErr").textContent = "讀取失敗：" + errText(e); });
+  }
+  function loadCourse(){
+    var id = curCourse(); if (!id) return Promise.resolve();
+    return Promise.all([call("hub_peer_t_sets", { p_course_id: id }), call("hub_peer_t_rounds", { p_course_id: id })]).then(function(r){
+      SETS = r[0] || []; ROUNDS = r[1] || [];
+      paintSets(); paintRounds(); if (!EDIT) resetForm();
+    }).catch(function(e){ $("mainErr").textContent = "讀取失敗：" + errText(e); });
+  }
+  $("course").onchange = function(){ EDIT = null; RES = null; $("resCard").hidden = true; loadCourse(); };
+  $("btnReload").onclick = function(){ loadAll().then(function(){ if (RES) openResults(RES); }); };
+  $("tabR").onclick = function(){ $("tabR").classList.add("on"); $("tabG").classList.remove("on"); $("paneR").hidden = false; $("paneG").hidden = true; };
+  $("tabG").onclick = function(){ $("tabG").classList.add("on"); $("tabR").classList.remove("on"); $("paneG").hidden = false; $("paneR").hidden = true; };
+
+  // ---------- 分組 ----------
+  function parseGroups(text){
+    var rows = [], bad = [];
+    text.split(/\r?\n/).forEach(function(line, i){
+      var s = line.trim(); if (!s) return;
+      var parts = s.split(/\t|,|，|\s+/).filter(Boolean);
+      var sidIdx = -1;
+      for (var k = 0; k < parts.length; k++) { if (ANS.sidOk(ANS.normSid(parts[k]))) { sidIdx = k; break; } }
+      if (sidIdx < 0) { if (i === 0) return; bad.push(i + 1); return; }      // 第一行沒有學號就當標題列略過
+      var sid = ANS.normSid(parts[sidIdx]);
+      var rest = parts.filter(function(_, k){ return k !== sidIdx; });
+      var grp = rest.length ? rest[rest.length - 1] : "";
+      if (/^\d+$/.test(grp)) grp = "第" + grp + "組";
+      if (!grp) { bad.push(i + 1); return; }
+      rows.push({ sid: sid, group: grp });
+    });
+    return { rows: rows, bad: bad };
+  }
+  $("gText").addEventListener("input", function(){
+    var p = parseGroups($("gText").value), g = {};
+    p.rows.forEach(function(r){ g[r.group] = 1; });
+    $("gCount").textContent = p.rows.length ? ("讀到 " + p.rows.length + " 位、" + Object.keys(g).length + " 組" + (p.bad.length ? "；第 " + p.bad.join("、") + " 行讀不到學號或組別" : "")) : "";
+  });
+  $("btnImport").onclick = function(){
+    $("gErr").textContent = ""; $("gOk").textContent = "";
+    var p = parseGroups($("gText").value), title = $("gTitle").value.trim();
+    if (!title) { $("gErr").textContent = "請填這次分組的名稱。"; return; }
+    if (!p.rows.length) { $("gErr").textContent = "沒有讀到任何學號和組別。"; return; }
+    if (p.bad.length) { $("gErr").textContent = "第 " + p.bad.join("、") + " 行讀不到學號或組別，請修正後再匯入。"; return; }
+    var b = $("btnImport"); b.disabled = true;
+    call("hub_peer_t_import_groups", { p_course_id: curCourse(), p_title: title, p_rows: p.rows }).then(function(r){
+      if (r && r.ok === false) {
+        if (r.not_in_roster) $("gErr").textContent = "這些學號不在這門課的名單上，請先到作答頁老師頁匯入名單：" + r.not_in_roster.join("、");
+        else if (r.duplicate) $("gErr").textContent = "這些學號出現兩次以上：" + r.duplicate.join("、");
+        return;
+      }
+      $("gOk").textContent = "已匯入：" + r.students + " 位、" + r.groups + " 組。"; $("gText").value = ""; $("gTitle").value = ""; $("gCount").textContent = "";
+      return loadCourse();
+    }).catch(function(e){ $("gErr").textContent = "匯入失敗：" + errText(e); }).then(function(){ b.disabled = false; });
+  };
+  function paintSets(){
+    var box = $("sets"); box.textContent = "";
+    if (!SETS.length) { box.appendChild(el("p","hint","還沒有分組。")); return; }
+    SETS.forEach(function(s){
+      var it = el("div","item");
+      it.appendChild(el("h3","sn", s.title));
+      it.appendChild(el("div","hint", s.groups.length + " 組、" + s.groups.reduce(function(a, g){ return a + g.members.length; }, 0) + " 位｜匯入於 " + tsec(s.created_at) + (s.rounds ? "｜用在 " + s.rounds + " 個互評回合" : "")));
+      var tb = el("table","r"), tr = el("tr"); tr.appendChild(el("th",null,"組別")); tr.appendChild(el("th",null,"學號")); tb.appendChild(tr);
+      s.groups.forEach(function(g){ var r = el("tr"); r.appendChild(el("td",null,g.name)); r.appendChild(el("td","mem",g.members.join("、"))); tb.appendChild(r); });
+      var d = el("details","more"); d.appendChild(el("summary",null,"看組員")); var sc = el("div","scroll"); sc.appendChild(tb); d.appendChild(sc); it.appendChild(d);
+      it.appendChild(btn("刪除這次分組","danger small", function(){
+        if (!confirm("刪除「" + s.title + "」？" + (s.rounds ? "用這次分組的 " + s.rounds + " 個互評回合和學生的評分也會一起刪掉，" : "") + "無法復原。")) return;
+        call("hub_peer_t_delete_set", { p_set: s.set_id }).then(loadCourse).catch(function(e){ $("mainErr").textContent = "刪除失敗：" + errText(e); });
+      }));
+      box.appendChild(it);
+    });
+  }
+
+  // ---------- 互評回合表單 ----------
+  function critRow(c){
+    var r = el("div","crow"), a = document.createElement("input"), b = document.createElement("input");
+    a.className = "i"; b.className = "i"; a.placeholder = "中文，例：內容與分析"; b.placeholder = "English (optional)"; a.value = c.zh || ""; b.value = c.en || "";
+    a.setAttribute("aria-label","評分項目中文"); b.setAttribute("aria-label","評分項目英文");
+    var x = btn("移除","small", function(){ if ($("fCrit").children.length > 1) r.remove(); });
+    r.appendChild(a); r.appendChild(b); r.appendChild(x); return r;
+  }
+  function setCrit(list){ var box = $("fCrit"); box.textContent = ""; list.forEach(function(c){ box.appendChild(critRow(c)); }); }
+  $("btnAddCrit").onclick = function(){ if ($("fCrit").children.length < 6) $("fCrit").appendChild(critRow({})); };
+  function fillSetSelect(keep){
+    var sel = $("fSet"); sel.textContent = "";
+    SETS.forEach(function(s){ var o = el("option", null, s.title + "（" + s.groups.length + " 組）"); o.value = s.set_id; sel.appendChild(o); });
+    if (keep && SETS.some(function(s){ return s.set_id === keep; })) sel.value = keep;
+    $("needSet").hidden = SETS.length > 0; $("rForm").hidden = !SETS.length;
+  }
+  function fillGroups(checked){
+    var box = $("fGroups"); box.textContent = "";
+    var s = SETS.filter(function(x){ return x.set_id === $("fSet").value; })[0]; if (!s) return;
+    s.groups.forEach(function(g){
+      var l = el("label"), c = document.createElement("input"); c.type = "checkbox"; c.value = g.group_id;
+      c.checked = checked ? checked.indexOf(g.group_id) >= 0 : true;
+      l.appendChild(c); l.appendChild(document.createTextNode(g.name)); box.appendChild(l);
+    });
+  }
+  $("fSet").onchange = function(){ fillGroups(null); };
+  function resetForm(){
+    EDIT = null; $("formTitle").textContent = "開一個互評回合"; $("btnSave").textContent = "建立互評回合"; $("btnCancel").hidden = true;
+    $("fTitle").value = ""; $("fTitleEn").value = ""; $("fCmt").checked = true; $("fOpen").checked = true; $("fDue").value = "";
+    fillSetSelect(SETS[0] && SETS[0].set_id); fillGroups(null); setCrit(DEF); $("fErr").textContent = "";
+  }
+  function editRound(r){
+    EDIT = r.round_id; $("formTitle").textContent = "修改「" + r.title + "」"; $("btnSave").textContent = "儲存修改"; $("btnCancel").hidden = false;
+    $("fTitle").value = r.title; $("fTitleEn").value = r.title_en || ""; $("fCmt").checked = !!r.require_comment; $("fOpen").checked = !!r.is_open;
+    $("fDue").value = toTaipeiInput(r.closes_at); fillSetSelect(r.set_id); fillGroups(r.target_groups); setCrit(r.criteria);
+    $("fErr").textContent = ""; $("fOk").textContent = ""; $("formTitle").scrollIntoView({ behavior: "smooth" });
+  }
+  $("btnCancel").onclick = resetForm;
+  $("btnSave").onclick = function(){
+    $("fErr").textContent = ""; $("fOk").textContent = "";
+    var crit = []; Array.prototype.forEach.call($("fCrit").children, function(r){ var i = r.querySelectorAll("input"); if (i[0].value.trim()) crit.push({ zh: i[0].value.trim(), en: i[1].value.trim() }); });
+    var targets = Array.prototype.filter.call($("fGroups").querySelectorAll("input"), function(c){ return c.checked; }).map(function(c){ return c.value; });
+    if (!$("fTitle").value.trim()) { $("fErr").textContent = "請填名稱。"; return; }
+    if (!targets.length) { $("fErr").textContent = "至少要勾一組。"; return; }
+    if (!crit.length) { $("fErr").textContent = "至少要有一個評分項目。"; return; }
+    var b = $("btnSave"); b.disabled = true; var was = EDIT;
+    call("hub_peer_t_round_save", { p_round: EDIT, p_course_id: curCourse(), p_set: $("fSet").value, p_title: $("fTitle").value, p_title_en: $("fTitleEn").value,
+      p_targets: targets, p_criteria: crit, p_require_comment: $("fCmt").checked, p_closes_at: fromTaipeiInput($("fDue").value), p_is_open: $("fOpen").checked })
+      .then(function(){ resetForm(); $("fOk").textContent = was ? "已儲存。" : "已建立。學生登入互評頁就會看到。"; return loadCourse(); })
+      .catch(function(e){ $("fErr").textContent = "儲存失敗：" + errText(e); })
+      .then(function(){ b.disabled = false; });
+  };
+
+  // ---------- 互評回合列表 ----------
+  function paintRounds(){
+    var box = $("rounds"); box.textContent = "";
+    if (!ROUNDS.length) { box.appendChild(el("p","hint","還沒有互評回合。")); return; }
+    ROUNDS.forEach(function(r){
+      var it = el("div","item"), h = el("h3","sn", r.title + " ");
+      var closed = !r.is_open || (r.closes_at && new Date(r.closes_at).getTime() <= Date.now());
+      h.appendChild(el("span", closed ? "unpub" : "pub", closed ? "已關閉" : "開放中")); it.appendChild(h);
+      it.appendChild(el("div","hint", "分組：" + r.set_title + "｜評 " + r.target_groups.length + " 組｜" + r.criteria.map(function(c){ return c.zh; }).join("、") +
+        "｜" + (r.closes_at ? "截止 " + tsec(r.closes_at) : "沒設截止") + "｜已有 " + r.raters + " 位學生評了 " + r.reviews + " 份"));
+      var bs = el("div","btns"); bs.style.marginTop = "8px";
+      bs.appendChild(btn("看結果","main small", function(){ openResults(r.round_id); }));
+      bs.appendChild(btn(r.is_open ? "關閉" : "重新開放","small", function(){
+        call("hub_peer_t_round_open", { p_round: r.round_id, p_open: !r.is_open }).then(loadCourse).catch(function(e){ $("mainErr").textContent = errText(e); });
+      }));
+      bs.appendChild(btn("修改","small", function(){ editRound(r); }));
+      bs.appendChild(btn("刪除","danger small", function(){
+        if (!confirm("刪除「" + r.title + "」？學生的 " + r.reviews + " 份評分會一起刪掉，無法復原。建議先下載結果。")) return;
+        call("hub_peer_t_round_delete", { p_round: r.round_id }).then(function(){ if (RES === r.round_id) { RES = null; $("resCard").hidden = true; } return loadCourse(); })
+          .catch(function(e){ $("mainErr").textContent = "刪除失敗：" + errText(e); });
+      }));
+      it.appendChild(bs); box.appendChild(it);
+    });
+  }
+
+  // ---------- 結果 ----------
+  function openResults(id){
+    RES = id;
+    call("hub_peer_t_results", { p_round: id }).then(function(d){ paintResults(id, d); $("resCard").hidden = false; $("resCard").scrollIntoView({ behavior: "smooth" }); })
+      .catch(function(e){ $("mainErr").textContent = "讀取結果失敗：" + errText(e); });
+  }
+  $("btnResClose").onclick = function(){ RES = null; $("resCard").hidden = true; };
+  function paintResults(id, d){
+    var R = d.round, crit = R.criteria, body = $("resBody"); body.textContent = "";
+    $("resTitle").textContent = R.title;
+    var tot = d.reviews.length, raters = {}; d.reviews.forEach(function(v){ raters[v.rater] = 1; });
+    body.appendChild(el("p","hint", "共 " + Object.keys(raters).length + " 位學生、" + tot + " 份評分。分數是 1 到 " + R.scale_max + " 分的平均；系統不會換算成成績。"));
+    // 各組平均
+    var tb = el("table","r"), hr = el("tr");
+    ["組別"].concat(crit.map(function(c){ return c.zh; })).concat(["整體平均","評分人數"]).forEach(function(t){ hr.appendChild(el("th",null,t)); });
+    tb.appendChild(hr);
+    d.groups.forEach(function(g){
+      var tr = el("tr"), n = el("td"); n.appendChild(el("b",null,g.name)); n.appendChild(el("div","mem", g.members.join("、"))); tr.appendChild(n);
+      crit.forEach(function(c){ var v = g.avg[c.key]; tr.appendChild(el("td","num", v == null ? "—" : Number(v).toFixed(2))); });
+      var o = el("td","num"); o.appendChild(el("span","big", g.overall == null ? "—" : Number(g.overall).toFixed(2)));
+      if (g.overall != null) { var bar = el("div","bar"), i = el("i"); i.style.width = (g.overall / R.scale_max * 100) + "%"; bar.appendChild(i); o.appendChild(bar); }
+      tr.appendChild(o); tr.appendChild(el("td","num", String(g.raters))); tb.appendChild(tr);
+    });
+    var sc = el("div","scroll"); sc.appendChild(tb); body.appendChild(sc);
+    var bs = el("div","btns"); bs.style.margin = "12px 0";
+    bs.appendChild(btn("下載各組平均 CSV","small", function(){
+      var rows = [["組別","組員"].concat(crit.map(function(c){ return c.zh; })).concat(["整體平均","評分人數"])];
+      d.groups.forEach(function(g){ rows.push([g.name, g.members.join(" ")].concat(crit.map(function(c){ return g.avg[c.key] == null ? "" : g.avg[c.key]; })).concat([g.overall == null ? "" : g.overall, g.raters])); });
+      saveCsv(rows, "互評平均_" + courseName() + "_" + R.title + ".csv");
+    }));
+    bs.appendChild(btn("下載每一份評分 CSV","small", function(){
+      var rows = [["被評的組","評分人學號","評分人的組"].concat(crit.map(function(c){ return c.zh; })).concat(["建議","語言","送出時間（台北）"])];
+      d.reviews.forEach(function(v){ rows.push([v.group, v.rater, v.rater_group || ""].concat(crit.map(function(c){ return v.scores[c.key]; })).concat([v.comment || "", v.lang === "en" ? "英文版" : "中文版", tsec(v.at)])); });
+      saveCsv(rows, "互評明細_" + courseName() + "_" + R.title + ".csv");
+    }));
+    body.appendChild(bs);
+    // 每一份評分（依組）
+    var det = el("details","more"); det.appendChild(el("summary",null,"看每一份評分與建議（只有你看得到，可追溯是誰寫的）"));
+    d.groups.forEach(function(g){
+      var list = d.reviews.filter(function(v){ return v.group === g.name; });
+      det.appendChild(el("h3","sn", g.name + "（" + list.length + " 份）"));
+      if (!list.length) { det.appendChild(el("p","hint","還沒有人評。")); return; }
+      var t = el("table","r"), h = el("tr");
+      ["評分人"].concat(crit.map(function(c){ return c.zh; })).concat(["建議",""]).forEach(function(x){ h.appendChild(el("th",null,x)); }); t.appendChild(h);
+      list.forEach(function(v){
+        var tr = el("tr"), who = el("td"); who.appendChild(document.createTextNode(v.rater)); if (v.rater_group) who.appendChild(el("div","mem", v.rater_group)); tr.appendChild(who);
+        crit.forEach(function(c){ tr.appendChild(el("td","num", String(v.scores[c.key]))); });
+        tr.appendChild(el("td","cm", v.comment || ""));
+        var a = el("td"); a.appendChild(btn("刪除","danger small", function(){
+          if (!confirm("刪除 " + v.rater + " 對「" + g.name + "」的評分？無法復原。")) return;
+          call("hub_peer_t_delete_review", { p_round: id, p_rater: v.rater, p_group: g.group_id }).then(function(){ openResults(id); loadCourse(); })
+            .catch(function(e){ $("mainErr").textContent = "刪除失敗：" + errText(e); });
+        })); tr.appendChild(a); t.appendChild(tr);
+      });
+      var s2 = el("div","scroll"); s2.appendChild(t); det.appendChild(s2);
+    });
+    body.appendChild(det);
+    // 還沒評完
+    var mi = el("details","more"); mi.appendChild(el("summary",null,"還沒評完的學生（" + d.missing.length + " 位）"));
+    mi.appendChild(el("p","mem", d.missing.length ? d.missing.map(function(m){ return m.sid + "（" + m.done + "/" + m.should + "）"; }).join("、") : "全部都評完了。"));
+    body.appendChild(mi);
+  }
+
+  $("btnLogin").onclick = function(){
+    $("loginErr").textContent = "";
+    var email = $("email").value.trim(), pw = $("pw").value;
+    if (!email || !pw) { $("loginErr").textContent = "請輸入信箱和密碼。"; return; }
+    var b = $("btnLogin"); b.disabled = true;
+    ANS.signIn(email, pw).then(function(s){ S = s; try{ sessionStorage.setItem(KEY, JSON.stringify(s)); }catch(e){} return loadAll(); })
+      .catch(function(e){ $("loginErr").textContent = e.net ? "連不上資料庫，請稍後再試。" : "信箱或密碼不對。"; })
+      .then(function(){ b.disabled = false; $("pw").value = ""; });
+  };
+  $("pw").addEventListener("keydown", function(e){ if (e.key === "Enter") $("btnLogin").click(); });
+  $("btnOut").onclick = function(){ logout(""); };
+  if (S) loadAll(); else show("login");
+})();
+</script>
+</body>
+</html>
