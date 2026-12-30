@@ -16,6 +16,8 @@
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC",system-ui,sans-serif;-webkit-text-size-adjust:100%}
 main{max-width:520px;margin:0 auto;padding:20px 16px 48px}
+#cvLang{position:fixed;top:12px;right:12px;z-index:20;font:inherit;font-size:14px;font-weight:700;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;min-height:36px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+header{padding-right:64px}
 header .eyebrow{font-size:13px;color:var(--muted);letter-spacing:.04em;display:flex;justify-content:space-between;gap:8px}
 header .eyebrow a{color:var(--muted)}
 header h1{font-size:22px;line-height:1.35;margin:6px 0 2px;font-weight:900}
@@ -131,6 +133,31 @@ button.second{width:100%;font:inherit;font-size:16px;font-weight:700;color:var(-
   if(livePreview) device = 'teacher-preview-device';
   let roster = null, rosterLoaded = false, manual = false, pickPid = null, pickTaken = false, rq = '', rgroup = '';
   let previewName = null;
+  // ---------- 中／EN 一鍵切換（學號版 2026-12-30）：只換介面文字，老師打的題目照原文 ----------
+  const CV_T = {"zh": {"title": "課堂互動", "codeHead": "輸入老師給的課堂代碼", "codePh": "例如 K7QH2M", "codeAria": "課堂代碼", "go": "進入", "changeId": "改學號", "qno": "第 {r} / {n} 題", "closedTag": "｜已截止", "takenHead": "「{id}」已經在這堂課裡了", "takenHint": "如果是你自己換了手機或瀏覽器，按「是我，接續作答」，之前的答案會接過來。<br>如果不是你，請回上一步確認學號有沒有打錯。", "reclaim": "是我，接續作答", "notMe": "不是我，回上一步改學號", "idJoin": "請輸入學號", "idEdit": "修改學號", "idPh": "只打學號，不要打姓名", "idHint": "整堂課只要填這一次，之後每一題都會跟著老師的畫面自動切換。", "joinBtn": "進入課堂", "save": "儲存", "cancel": "取消", "ended": "這堂課已經結束，謝謝你的參與！", "speakAs": "請以「{role}」視角發言", "noneVoted": "老師抽到你的時候你還沒作答，<br>說說你剛剛在想什麼。", "noneNot": "你這一題還沒作答，<br>老師想聽聽你的想法。", "yourTurn": "輪到你了：{role}", "noteSubR": "說說你的留言<br><strong>{r}</strong>", "noteSub": "說說你對這段內容的想法", "cloudSlot": "說明你為什麼寫下<br><strong>{w}</strong>", "cloudWords": "說明你寫的<br><strong>{w}</strong>", "cloudNone": "說說你的想法", "listSep": "、", "campBig": "請代表「{o}」上台", "campSub": "角色：{role}", "mxSlot": "說明為什麼「{row}」你選了<br><strong>{opt}</strong>", "mxNone": "說明你這幾列的取捨", "numClosest": "你的估算最接近答案", "numHigh": "你的估算是全班最高", "numLow": "你的估算是全班最低", "numWhy": "說明你的估算怎麼來的", "voteSub": "說明你為什麼選擇<br><strong>{o}</strong>", "picked": "你被抽中了", "ansHead": "老師公布的答案", "yourEstIs": "你的估算 {n}，", "hit": "完全命中！", "off": "差了 {d}（{hl}）", "tooHigh": "高估", "tooLow": "低估", "noQ": "老師還沒準備題目，請稍候。", "campYou": "你被分到", "campTalk": "請找到同陣營的同學一起討論。", "campWait": "老師正在分派陣營，<br>分好後這裡會顯示你屬於哪一方。", "noteSent": "已送出留言", "editNote": "修改我的留言", "noteClosed": "留言已截止。", "noteLabel": "留言或提問", "notePh": "讀完有什麼想法、疑問或補充？", "sendEdit": "送出修改", "sendNote": "送出留言", "thanks": "已送出，謝謝！", "yourWords": "你寫的關鍵字：", "editWords": "修改我的關鍵字", "closedSee": "這一題已截止，請看老師的投影畫面。", "words1": "寫下一個關鍵字", "wordsN": "寫下最多 {n} 個關鍵字", "wordPh1": "一個詞或短句", "optional": "（選填）", "wordsHint": "每格一個詞，大家寫得越多次的詞，在投影畫面上會越大。", "send": "送出", "yourEst": "你的估算：", "youChose": "你選的是：", "reasonIs": "理由：", "editAns": "修改我的答案", "closedWait": "這一題已截止，請等老師開放下一題。", "reasonOpt": "一句話理由（選填）", "mxPh": "哪一層的取捨最難？", "estLabel": "你的估算", "numPh": "輸入數字", "calcLabel": "組別或算式（選填）", "calcPh": "例如：第 3 組，140 萬 ÷ 3 萬", "prevTag": "你之前的選擇", "votePh": "老師可能會請你接著說明", "pvbar": "教師預覽：這是學生看到的畫面，不會進場，也不會送出作答。", "pvReset": "重看進場畫面", "endedMsg": "這堂課已經結束了。", "sendFail": "送出失敗，請再試一次（{e}）", "needId": "請填學號。", "badId": "這裡只能填學號（4 到 15 個英文字母或數字），不要填姓名。", "idOnly": "這裡只能填學號，不要填姓名。", "pvNoSend": "這是老師的預覽畫面，不會真的送出。", "rowsMissing": "還有 {n} 列沒選：{rows}", "numBad": "請輸入數字（可以有小數點，不要加單位）。", "needNote": "請先寫下留言。", "needWord": "至少寫一個關鍵字。", "needChoice": "請選一個選項。", "sending": "送出中…", "closedNow": "這一題剛剛截止了。", "movedOn": "老師已經換到下一題了。", "incomplete": "每一列都要選。", "notFound": "找不到課堂「{c}」，請確認代碼或重新掃描 QR code。", "pvName": "預覽同學", "langBtn": "EN", "langTip": "Switch to English", "loading": "載入中…"}, "en": {"title": "In-class activities", "codeHead": "Enter the class code from your teacher", "codePh": "e.g. K7QH2M", "codeAria": "Class code", "go": "Go", "changeId": "Change ID", "qno": "Question {r} of {n}", "closedTag": " · Closed", "takenHead": "{id} is already in this class", "takenHint": "If you switched to another phone or browser, tap “It’s me, continue” and your earlier answers will come with you.<br>If it isn’t you, go back and check your student ID.", "reclaim": "It’s me, continue", "notMe": "Not me, go back", "idJoin": "Enter your student ID", "idEdit": "Change your student ID", "idPh": "Student ID only, not your name", "idHint": "You only enter this once. Each question will follow the teacher’s screen by itself.", "joinBtn": "Join class", "save": "Save", "cancel": "Cancel", "ended": "This class has ended. Thank you for taking part!", "speakAs": "Please speak as “{role}”", "noneVoted": "You hadn’t answered when the teacher picked you.<br>Tell us what you were thinking.", "noneNot": "You haven’t answered this one yet.<br>The teacher would like to hear your thoughts.", "yourTurn": "Your turn: {role}", "noteSubR": "Tell us about your comment<br><strong>{r}</strong>", "noteSub": "Tell us what you think about this", "cloudSlot": "Explain why you wrote<br><strong>{w}</strong>", "cloudWords": "Explain what you wrote<br><strong>{w}</strong>", "cloudNone": "Tell us your thoughts", "listSep": ", ", "campBig": "Please speak for “{o}”", "campSub": "Role: {role}", "mxSlot": "Explain why you chose<br><strong>{opt}</strong> for “{row}”", "mxNone": "Explain your choices across the rows", "numClosest": "Your estimate is the closest", "numHigh": "Your estimate is the highest in class", "numLow": "Your estimate is the lowest in class", "numWhy": "Explain how you got your estimate", "voteSub": "Explain why you chose<br><strong>{o}</strong>", "picked": "You’ve been picked", "ansHead": "The answer", "yourEstIs": "Your estimate: {n}. ", "hit": "Spot on!", "off": "Off by {d} ({hl})", "tooHigh": "too high", "tooLow": "too low", "noQ": "The teacher hasn’t posted a question yet. Please wait.", "campYou": "You’re on", "campTalk": "Find your teammates and talk it over.", "campWait": "The teacher is choosing sides.<br>Your side will show here.", "noteSent": "Comment sent", "editNote": "Edit my comment", "noteClosed": "Comments are closed.", "noteLabel": "Comment or question", "notePh": "Any thoughts or questions?", "sendEdit": "Update", "sendNote": "Send comment", "thanks": "Sent. Thank you!", "yourWords": "Your words:", "editWords": "Edit my words", "closedSee": "This question is closed. Please look at the screen.", "words1": "Write one word", "wordsN": "Write up to {n} words", "wordPh1": "A word or short phrase", "optional": "(optional)", "wordsHint": "One word per box. Words that more people write show up bigger on the screen.", "send": "Send", "yourEst": "Your estimate: ", "youChose": "You chose: ", "reasonIs": "Reason: ", "editAns": "Edit my answer", "closedWait": "This question is closed. Please wait for the next one.", "reasonOpt": "Reason in one line (optional)", "mxPh": "Which row was the hardest choice?", "estLabel": "Your estimate", "numPh": "Enter a number", "calcLabel": "Group or how you worked it out (optional)", "calcPh": "e.g. Group 3, 1.4 million ÷ 30,000", "prevTag": "Your earlier choice", "votePh": "The teacher may ask you to explain", "pvbar": "Teacher preview: this is what students see. Nothing is joined or sent.", "pvReset": "See the join screen again", "endedMsg": "This class has ended.", "sendFail": "Couldn’t send. Please try again ({e})", "needId": "Please enter your student ID.", "badId": "Student ID only (4 to 15 letters or numbers). Please don’t enter your name.", "idOnly": "Student ID only. Please don’t enter your name.", "pvNoSend": "This is the teacher’s preview. Nothing is sent.", "rowsMissing": "{n} row(s) not chosen yet: {rows}", "numBad": "Please enter a number (decimals are fine, no units).", "needNote": "Please write a comment first.", "needWord": "Please write at least one word.", "needChoice": "Please choose an option.", "sending": "Sending…", "closedNow": "This question just closed.", "movedOn": "The teacher has moved to the next question.", "incomplete": "Please choose in every row.", "notFound": "Can’t find class “{c}”. Check the code or scan the QR code again.", "pvName": "Preview student", "langBtn": "中文", "langTip": "切換成中文", "loading": "Loading…"}};
+  let lang = 'zh';
+  try{
+    const qs = (params.get('lang') || '').toLowerCase();
+    const saved = store.get('cv_lang') || ((qs==='en'||qs==='zh') ? qs : '') || store.get('ans_lang') || store.get('lb_lang');
+    if(saved === 'en' || saved === 'zh') lang = saved;
+    else if(!/^zh\b/i.test(navigator.language || 'zh')) lang = 'en';   // 沒選過：手機語言不是中文就先顯示英文
+  }catch(e){}
+  function t(k, v){ let s = CV_T[lang][k]; if(s == null) s = CV_T.zh[k]; return v ? s.replace(/\{(\w+)\}/g, (m, x)=> v[x] == null ? '' : v[x]) : s; }
+  const langBtn = document.createElement('button');
+  langBtn.id = 'cvLang'; langBtn.type = 'button';
+  function paintLang(){
+    document.documentElement.lang = lang === 'en' ? 'en' : 'zh-Hant-TW';
+    document.title = t('title');
+    langBtn.textContent = t('langBtn'); langBtn.title = t('langTip'); langBtn.setAttribute('aria-label', t('langTip'));
+    langBtn.setAttribute('lang', lang === 'en' ? 'zh-Hant' : 'en');
+    if(livePreview) langBtn.style.top = '46px';
+  }
+  langBtn.onclick = ()=>{
+    lang = lang === 'en' ? 'zh' : 'en'; store.set('cv_lang', lang); msg = ''; paintLang();
+    if(state) render(); else if(!code) renderCodeEntry(); else refresh(true);
+  };
+  document.body.appendChild(langBtn);
+  paintLang();
   // 學號版：學生不看名單，一律自己輸入學號；資料庫會自動對上名單
   async function loadRoster(){ roster = null; rosterLoaded = true; }
   const collator = new Intl.Collator('zh-Hant-TW', { numeric:true });
@@ -150,11 +177,11 @@ button.second{width:100%;font:inherit;font-size:16px;font-weight:700;color:var(-
 
   function renderCodeEntry(){
     $app.innerHTML = `
-      <header><div class="eyebrow">課堂互動</div><h1>輸入老師給的課堂代碼</h1></header>
+      <header><div class="eyebrow">${t('title')}</div><h1>${t('codeHead')}</h1></header>
       <div class="card">
         <form class="codeform" id="cf">
-          <input type="text" id="code" maxlength="6" autocomplete="off" placeholder="例如 K7QH2M" aria-label="課堂代碼">
-          <button class="primary" type="submit">進入</button>
+          <input type="text" id="code" maxlength="6" autocomplete="off" placeholder="${t('codePh')}" aria-label="${t('codeAria')}">
+          <button class="primary" type="submit">${t('go')}</button>
         </form>
       </div>`;
     document.getElementById('cf').onsubmit = (e)=>{
@@ -167,8 +194,8 @@ button.second{width:100%;font:inherit;font-size:16px;font-weight:700;color:var(-
   function header(){
     const s = state, qq = q();
     return `<header>
-      <div class="eyebrow"><span>${cvEsc(s.title)}</span>${s.name && !renaming ? `<span>${cvEsc(s.name)}　<button class="link" id="rename">改名</button></span>` : ''}</div>
-      ${qq ? `<span class="qno">第 ${s.round} / ${s.total} 題${qq.kind==='vote' && !s.is_open ? '｜已截止' : ''}</span>
+      <div class="eyebrow"><span>${cvEsc(s.title)}</span>${s.name && !renaming ? `<span>${cvEsc(s.name)}　<button class="link" id="rename">${t('changeId')}</button></span>` : ''}</div>
+      ${qq ? `<span class="qno">${t('qno',{r:s.round,n:s.total})}${qq.kind==='vote' && !s.is_open ? t('closedTag') : ''}</span>
       <h1>${cvEsc(qq.title)}</h1>${qq.prompt ? `<div class="prompt">${cvEsc(qq.prompt)}</div>` : ''}` : `<h1>${cvEsc(s.title)}</h1>`}
     </header>`;
   }
@@ -219,19 +246,19 @@ button.second{width:100%;font:inherit;font-size:16px;font-weight:700;color:var(-
   function nameCard(isJoin){
     if(taken){
       return `<div class="card">
-        <label class="f">「${cvEsc(taken)}」已經在這堂課裡了</label>
-        <div class="hint" style="font-size:15px;color:var(--ink)">如果是你自己換了手機或瀏覽器，按「是我，接續作答」，之前的答案會接過來。<br>如果不是你，請回上一步確認學號有沒有打錯。</div>
-        <button class="primary" id="reclaim" ${busy?'disabled':''}>是我，接續作答</button>
-        <button class="link" id="notMe" style="margin-top:12px">不是我，回上一步改學號</button>
+        <label class="f">${t('takenHead',{id:cvEsc(taken)})}</label>
+        <div class="hint" style="font-size:15px;color:var(--ink)">${t('takenHint')}</div>
+        <button class="primary" id="reclaim" ${busy?'disabled':''}>${t('reclaim')}</button>
+        <button class="link" id="notMe" style="margin-top:12px">${t('notMe')}</button>
         <div class="msg ${msgErr?'err':''}">${cvEsc(msg)}</div>
       </div>`;
     }
     return `<div class="card">
-      <label class="f" for="name">${isJoin ? '請輸入學號' : '修改學號'}</label>
-      <input type="text" id="name" maxlength="15" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="只打學號，不要打姓名" value="${cvEsc(draftName)}">
-      <div class="hint">整堂課只要填這一次，之後每一題都會跟著老師的畫面自動切換。</div>
-      <button class="primary" id="saveName" ${busy?'disabled':''}>${isJoin ? '進入課堂' : '儲存'}</button>
-      ${isJoin ? '' : '<button class="link" id="cancelName" style="margin-top:10px">取消</button>'}
+      <label class="f" for="name">${isJoin ? t('idJoin') : t('idEdit')}</label>
+      <input type="text" id="name" maxlength="15" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${t('idPh')}" value="${cvEsc(draftName)}">
+      <div class="hint">${t('idHint')}</div>
+      <button class="primary" id="saveName" ${busy?'disabled':''}>${isJoin ? t('joinBtn') : t('save')}</button>
+      ${isJoin ? '' : '<button class="link" id="cancelName" style="margin-top:10px">'+t('cancel')+'</button>'}
       ${roster ? '<div><button class="link" id="toRoster" style="margin-top:12px">← 回名單找我的學號</button></div>' : ''}
       <div class="msg ${msgErr?'err':''}">${cvEsc(msg)}</div>
     </div>`;
@@ -243,7 +270,7 @@ button.second{width:100%;font:inherit;font-size:16px;font-weight:700;color:var(-
     let html = header();
 
     if(s.ended){
-      out(html + `<div class="card waiting">這堂課已經結束，謝謝你的參與！</div>`);
+      out(html + `<div class="card waiting">${t('ended')}</div>`);
       return;
     }
 
@@ -257,109 +284,109 @@ button.second{width:100%;font:inherit;font-size:16px;font-weight:700;color:var(-
     if(picks.length){
       const p = picks[picks.length-1];
       let big, sub;
-      if(p.slot==='none' && !(qq && qq.kind==='note')){ big = `請以「${cvEsc(p.role)}」視角發言`; sub = s.vote ? '老師抽到你的時候你還沒作答，<br>說說你剛剛在想什麼。' : '你這一題還沒作答，<br>老師想聽聽你的想法。'; }
-      else if(qq && qq.kind==='note'){ big = `輪到你了：${cvEsc(p.role)}`; sub = s.vote && s.vote.reason ? `說說你的留言<br><strong>${cvEsc(s.vote.reason)}</strong>` : '說說你對這段內容的想法'; }
-      else if(qq && qq.kind==='cloud'){ big = `輪到你了：${cvEsc(p.role)}`; const ws = (s.vote && s.vote.answers && s.vote.answers.words) || [];
-        sub = p.slot && p.slot!=='none' ? `說明你為什麼寫下<br><strong>${cvEsc(p.slot)}</strong>` : ws.length ? `說明你寫的<br><strong>${ws.map(cvEsc).join('、')}</strong>` : '說說你的想法'; }
-      else if(qq && qq.kind==='camps'){ big = `請代表「${cvEsc(optOf(p.choice).label)}」上台`; sub = `角色：${cvEsc(p.role)}`; }
+      if(p.slot==='none' && !(qq && qq.kind==='note')){ big = t('speakAs',{role:cvEsc(p.role)}); sub = s.vote ? t('noneVoted') : t('noneNot'); }
+      else if(qq && qq.kind==='note'){ big = t('yourTurn',{role:cvEsc(p.role)}); sub = s.vote && s.vote.reason ? t('noteSubR',{r:cvEsc(s.vote.reason)}) : t('noteSub'); }
+      else if(qq && qq.kind==='cloud'){ big = t('yourTurn',{role:cvEsc(p.role)}); const ws = (s.vote && s.vote.answers && s.vote.answers.words) || [];
+        sub = p.slot && p.slot!=='none' ? t('cloudSlot',{w:cvEsc(p.slot)}) : ws.length ? t('cloudWords',{w:ws.map(cvEsc).join(t('listSep'))}) : t('cloudNone'); }
+      else if(qq && qq.kind==='camps'){ big = t('campBig',{o:cvEsc(optOf(p.choice).label)}); sub = t('campSub',{role:cvEsc(p.role)}); }
       else if(qq && qq.kind==='matrix'){
-        big = `輪到你了：${cvEsc(p.role)}`;
-        if(p.slot){ const [rk,ck] = p.slot.split(':'); sub = `說明為什麼「${cvEsc(rowOf(rk).label)}」你選了<br><strong>${cvEsc(optOf(ck).label)}</strong>`; }
-        else sub = '說明你這幾列的取捨';
+        big = t('yourTurn',{role:cvEsc(p.role)});
+        if(p.slot){ const [rk,ck] = p.slot.split(':'); sub = t('mxSlot',{row:cvEsc(rowOf(rk).label),opt:cvEsc(optOf(ck).label)}); }
+        else sub = t('mxNone');
       } else if(qq && qq.kind==='number'){
-        big = `輪到你了：${cvEsc(p.role)}`;
-        const why = { closest:'你的估算最接近答案', high:'你的估算是全班最高', low:'你的估算是全班最低' }[p.slot] || '說明你的估算怎麼來的';
+        big = t('yourTurn',{role:cvEsc(p.role)});
+        const why = { closest:t('numClosest'), high:t('numHigh'), low:t('numLow') }[p.slot] || t('numWhy');
         sub = `${why}<br><strong>${s.vote && s.vote.num!=null ? cvEsc(fmt(s.vote.num)) + ' ' + cvEsc(qq.unit||'') : ''}</strong>`;
-      } else { big = `請以「${cvEsc(p.role)}」視角發言`; sub = `說明你為什麼選擇<br><strong>${cvEsc(optLabel(p.choice))}</strong>`; }
-      html += `<div class="card picked" role="status"><div class="sub">你被抽中了</div><div class="big">${big}</div><div class="sub">${sub}</div></div>`;
+      } else { big = t('speakAs',{role:cvEsc(p.role)}); sub = t('voteSub',{o:cvEsc(optLabel(p.choice))}); }
+      html += `<div class="card picked" role="status"><div class="sub">${t('picked')}</div><div class="big">${big}</div><div class="sub">${sub}</div></div>`;
     }
 
     if(qq && qq.kind==='number' && qq.revealed && (qq.answer!=null || qq.answer_text)){
       const ans = qq.answer_text || (fmt(qq.answer) + ' ' + (qq.unit||''));
       const diff = (s.vote && s.vote.num!=null && qq.answer!=null) ? s.vote.num - qq.answer : null;
-      html += `<div class="card reveal"><div class="sub">老師公布的答案</div><div class="big">${cvEsc(ans)}</div>
-        ${diff!=null ? `<div class="sub">你的估算 ${cvEsc(fmt(s.vote.num))}，${diff===0?'完全命中！':`差了 ${cvEsc(fmt(Math.abs(diff)))}（${diff>0?'高估':'低估'}）`}</div>` : ''}</div>`;
+      html += `<div class="card reveal"><div class="sub">${t('ansHead')}</div><div class="big">${cvEsc(ans)}</div>
+        ${diff!=null ? `<div class="sub">${t('yourEstIs',{n:cvEsc(fmt(s.vote.num))})}${diff===0?t('hit'):t('off',{d:cvEsc(fmt(Math.abs(diff))),hl:diff>0?t('tooHigh'):t('tooLow')})}</div>` : ''}</div>`;
     }
 
     if(!qq){
-      html += `<div class="card waiting">老師還沒準備題目，請稍候。</div>`;
+      html += `<div class="card waiting">${t('noQ')}</div>`;
     } else if(qq.kind === 'camps'){
       if(s.vote){
         const o = optOf(s.vote.choice);
         html += `<div class="card camp" style="background:${color(o.key)}">
-          <div class="sub">你被分到</div>
+          <div class="sub">${t('campYou')}</div>
           <div class="big">${cvEsc(o.label)}</div>
           ${o.desc ? `<div class="d">${cvEsc(o.desc)}</div>` : ''}
         </div>
-        <div class="card waiting">請找到同陣營的同學一起討論。</div>`;
+        <div class="card waiting">${t('campTalk')}</div>`;
       } else {
-        html += `<div class="card waiting">老師正在分派陣營，<br>分好後這裡會顯示你屬於哪一方。</div>`;
+        html += `<div class="card waiting">${t('campWait')}</div>`;
       }
     } else if(qq.kind === 'note'){
       html += qq.body ? `<div class="card md">${cvMd(qq.body)}</div>` : '';
       const cm = qq.settings && qq.settings.comments;
       if(cm){
         if(s.vote && !editing){
-          html += `<div class="card done"><h2>已送出留言</h2><div class="md" style="font-size:15px">${cvEsc(s.vote.reason||'')}</div>
-            ${s.is_open ? `<button class="primary" id="edit" style="background:var(--ink)">修改我的留言</button>` : `<div class="hint">留言已截止。</div>`}</div>`;
+          html += `<div class="card done"><h2>${t('noteSent')}</h2><div class="md" style="font-size:15px">${cvEsc(s.vote.reason||'')}</div>
+            ${s.is_open ? `<button class="primary" id="edit" style="background:var(--ink)">${t('editNote')}</button>` : `<div class="hint">${t('noteClosed')}</div>`}</div>`;
         } else if(!s.is_open){
-          html += `<div class="card waiting">留言已截止。</div>`;
+          html += `<div class="card waiting">${t('noteClosed')}</div>`;
         } else {
           html += `<div class="card">
-            <label class="f" for="reason">留言或提問</label>
-            <textarea id="reason" maxlength="500" placeholder="讀完有什麼想法、疑問或補充？">${cvEsc(draftReason)}</textarea>
-            <button class="primary" id="send" ${busy?'disabled':''}>${s.vote?'送出修改':'送出留言'}</button>
+            <label class="f" for="reason">${t('noteLabel')}</label>
+            <textarea id="reason" maxlength="500" placeholder="${t('notePh')}">${cvEsc(draftReason)}</textarea>
+            <button class="primary" id="send" ${busy?'disabled':''}>${s.vote?t('sendEdit'):t('sendNote')}</button>
             <div class="msg ${msgErr?'err':''}">${cvEsc(msg)}</div>
           </div>`;
         }
       }
     } else if(qq.kind === 'cloud' && s.vote && !editing){
       const ws = (s.vote.answers && s.vote.answers.words) || [];
-      html += `<div class="card done"><h2>已送出，謝謝！</h2><div>你寫的關鍵字：</div><div class="wchips">${ws.map(w=>`<span>${cvEsc(w)}</span>`).join('')}</div>
-        ${s.is_open ? `<button class="primary" id="edit" style="background:var(--ink)">修改我的關鍵字</button>` : `<div class="hint">這一題已截止，請看老師的投影畫面。</div>`}</div>`;
+      html += `<div class="card done"><h2>${t('thanks')}</h2><div>${t('yourWords')}</div><div class="wchips">${ws.map(w=>`<span>${cvEsc(w)}</span>`).join('')}</div>
+        ${s.is_open ? `<button class="primary" id="edit" style="background:var(--ink)">${t('editWords')}</button>` : `<div class="hint">${t('closedSee')}</div>`}</div>`;
     } else if(qq.kind === 'cloud' && s.is_open){
       const n = (qq.settings && qq.settings.max_words) || 3;
       const cur = wDraft || [];
       html += `<div class="card">
-        <label class="f">寫下 ${n===1?'一個':'最多 '+n+' 個'}關鍵字</label>
-        <div class="words">${Array.from({length:n},(_,i)=>`<input type="text" class="wd" data-i="${i}" maxlength="20" autocomplete="off" placeholder="${i===0?'一個詞或短句':'（選填）'}" value="${cvEsc(cur[i]||'')}">`).join('')}</div>
-        <div class="hint">每格一個詞，大家寫得越多次的詞，在投影畫面上會越大。</div>
-        <button class="primary" id="send" ${busy?'disabled':''}>送出</button>
+        <label class="f">${n===1?t('words1'):t('wordsN',{n})}</label>
+        <div class="words">${Array.from({length:n},(_,i)=>`<input type="text" class="wd" data-i="${i}" maxlength="20" autocomplete="off" placeholder="${i===0?t('wordPh1'):t('optional')}" value="${cvEsc(cur[i]||'')}">`).join('')}</div>
+        <div class="hint">${t('wordsHint')}</div>
+        <button class="primary" id="send" ${busy?'disabled':''}>${t('send')}</button>
         <div class="msg ${msgErr?'err':''}">${cvEsc(msg)}</div>
       </div>`;
     } else if(s.vote && !editing){
       const mine = qq.kind==='matrix'
         ? `<div class="mx-sum">${(qq.rows||[]).map(r=>`<div><span>${cvEsc(r.label)}</span><strong style="color:${color((s.vote.answers||{})[r.key])}">${cvEsc(optOf((s.vote.answers||{})[r.key]).label)}</strong></div>`).join('')}</div>`
         : qq.kind==='number'
-        ? `<div>你的估算：<strong>${cvEsc(fmt(s.vote.num))} ${cvEsc(qq.unit||'')}</strong></div>`
-        : `<div>你選的是：<strong>${cvEsc(optLabel(s.vote.choice))}</strong></div>`;
+        ? `<div>${t('yourEst')}<strong>${cvEsc(fmt(s.vote.num))} ${cvEsc(qq.unit||'')}</strong></div>`
+        : `<div>${t('youChose')}<strong>${cvEsc(optLabel(s.vote.choice))}</strong></div>`;
       html += `<div class="card done">
-        <h2>已送出，謝謝！</h2>
+        <h2>${t('thanks')}</h2>
         ${mine}
-        ${s.vote.reason ? `<div class="hint">理由：${cvEsc(s.vote.reason)}</div>` : ''}
-        ${s.is_open ? `<button class="primary" id="edit" style="background:var(--ink)">修改我的答案</button>` : `<div class="hint">這一題已截止，請看老師的投影畫面。</div>`}
+        ${s.vote.reason ? `<div class="hint">${t('reasonIs')}${cvEsc(s.vote.reason)}</div>` : ''}
+        ${s.is_open ? `<button class="primary" id="edit" style="background:var(--ink)">${t('editAns')}</button>` : `<div class="hint">${t('closedSee')}</div>`}
       </div>`;
     } else if(!s.is_open){
-      html += `<div class="card waiting">這一題已截止，請等老師開放下一題。</div>`;
+      html += `<div class="card waiting">${t('closedWait')}</div>`;
     } else if(qq.kind === 'matrix'){
       const cur = Object.assign({}, (s.vote && s.vote.answers) || {}, mxDraft);
       html += (qq.rows||[]).map((r,i)=>`<div class="card mx-row">
         <div class="mx-label"><span class="mx-no">${i+1}</span>${cvEsc(r.label)}</div>${r.desc?`<div class="hint">${cvEsc(r.desc)}</div>`:''}
         <div class="seg">${qq.options.map(o=>`<button type="button" data-row="${cvEsc(r.key)}" data-k="${cvEsc(o.key)}" aria-pressed="${cur[r.key]===o.key}" style="--sel:${color(o.key)}">${cvEsc(o.label)}</button>`).join('')}</div>
       </div>`).join('') + `<div class="card">
-        <label class="f" for="reason">一句話理由（選填）</label>
-        <textarea id="reason" maxlength="200" placeholder="哪一層的取捨最難？">${cvEsc(draftReason)}</textarea>
-        <button class="primary" id="send" ${busy?'disabled':''}>${s.vote?'送出修改':'送出'}（${(qq.rows||[]).filter(r=>cur[r.key]).length} / ${(qq.rows||[]).length}）</button>
+        <label class="f" for="reason">${t('reasonOpt')}</label>
+        <textarea id="reason" maxlength="200" placeholder="${t('mxPh')}">${cvEsc(draftReason)}</textarea>
+        <button class="primary" id="send" ${busy?'disabled':''}>${s.vote?t('sendEdit'):t('send')}（${(qq.rows||[]).filter(r=>cur[r.key]).length} / ${(qq.rows||[]).length}）</button>
         <div class="msg ${msgErr?'err':''}">${cvEsc(msg)}</div>
       </div>`;
     } else if(qq.kind === 'number'){
       const val = numDraft !== null ? numDraft : (s.vote && s.vote.num!=null ? String(s.vote.num) : '');
       html += `<div class="card">
-        <label class="f" for="num">你的估算</label>
-        <div class="numrow"><input type="text" id="num" inputmode="decimal" autocomplete="off" placeholder="輸入數字" value="${cvEsc(val)}"><span class="unit">${cvEsc(qq.unit||'')}</span></div>
-        <label class="f" for="reason" style="margin-top:14px">組別或算式（選填）</label>
-        <textarea id="reason" maxlength="200" placeholder="例如：第 3 組，140 萬 ÷ 3 萬">${cvEsc(draftReason)}</textarea>
-        <button class="primary" id="send" ${busy?'disabled':''}>${s.vote?'送出修改':'送出'}</button>
+        <label class="f" for="num">${t('estLabel')}</label>
+        <div class="numrow"><input type="text" id="num" inputmode="decimal" autocomplete="off" placeholder="${t('numPh')}" value="${cvEsc(val)}"><span class="unit">${cvEsc(qq.unit||'')}</span></div>
+        <label class="f" for="reason" style="margin-top:14px">${t('calcLabel')}</label>
+        <textarea id="reason" maxlength="200" placeholder="${t('calcPh')}">${cvEsc(draftReason)}</textarea>
+        <button class="primary" id="send" ${busy?'disabled':''}>${s.vote?t('sendEdit'):t('send')}</button>
         <div class="msg ${msgErr?'err':''}">${cvEsc(msg)}</div>
       </div>`;
     } else {
@@ -368,15 +395,15 @@ button.second{width:100%;font:inherit;font-size:16px;font-weight:700;color:var(-
         <div class="opts">
           ${qq.options.map(o=>`<button type="button" class="opt" data-k="${cvEsc(o.key)}" aria-pressed="${sel===o.key}">
             <span class="k" style="background:${color(o.key)}">${cvEsc(o.key)}</span>
-            <span><span class="t">${cvEsc(o.label)}${s.prev===o.key?'<span class="prev-tag">你之前的選擇</span>':''}</span>
+            <span><span class="t">${cvEsc(o.label)}${s.prev===o.key?'<span class="prev-tag">'+t('prevTag')+'</span>':''}</span>
             ${o.desc?`<div class="d">${cvEsc(o.desc)}</div>`:''}</span>
           </button>`).join('')}
         </div>
       </div>
       <div class="card">
-        <label class="f" for="reason">一句話理由（選填）</label>
-        <textarea id="reason" maxlength="200" placeholder="老師可能會請你接著說明">${cvEsc(draftReason)}</textarea>
-        <button class="primary" id="send" ${busy?'disabled':''}>${s.vote?'送出修改':'送出'}</button>
+        <label class="f" for="reason">${t('reasonOpt')}</label>
+        <textarea id="reason" maxlength="200" placeholder="${t('votePh')}">${cvEsc(draftReason)}</textarea>
+        <button class="primary" id="send" ${busy?'disabled':''}>${s.vote?t('sendEdit'):t('send')}</button>
         <div class="msg ${msgErr?'err':''}">${cvEsc(msg)}</div>
       </div>`;
     }
@@ -398,7 +425,7 @@ button.second{width:100%;font:inherit;font-size:16px;font-weight:700;color:var(-
   }
 
   function out(html){
-    $app.innerHTML = (livePreview ? `<div class="pvbar"><span>教師預覽：這是學生看到的畫面，不會進場，也不會送出作答。</span>${state && state.name ? '<button id="pvReset">重看進場畫面</button>' : ''}</div>` : '') + html;
+    $app.innerHTML = (livePreview ? `<div class="pvbar"><span>${t('pvbar')}</span>${state && state.name ? '<button id="pvReset">'+t('pvReset')+'</button>' : ''}</div>` : '') + html;
     const pr = document.getElementById('pvReset');
     if(pr) pr.onclick = ()=>{ previewName = null; state.name = null; manual = false; pickPid = null; rq = ''; msg = ''; render(); };
   }
@@ -452,8 +479,8 @@ button.second{width:100%;font:inherit;font-size:16px;font-weight:700;color:var(-
 
   async function saveName(reclaim){
     const name = (draftName||'').replace(/[\uFF01-\uFF5E]/g, c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/[\s\u3000]/g,'').toUpperCase();
-    if(!name){ msg='請填學號。'; msgErr=true; render(); return; }
-    if(!/^[A-Z0-9]{4,15}$/.test(name) || name.replace(/[^0-9]/g,'').length < 3){ msg='這裡只能填學號（4 到 15 個英文字母或數字），不要填姓名。'; msgErr=true; render(); return; }
+    if(!name){ msg=t('needId'); msgErr=true; render(); return; }
+    if(!/^[A-Z0-9]{4,15}$/.test(name) || name.replace(/[^0-9]/g,'').length < 3){ msg=t('badId'); msgErr=true; render(); return; }
     if(livePreview){ previewName = name; state.name = name; renaming = false; taken = null; render(); return; }
     busy = true; msg=''; render();
     try{
@@ -463,49 +490,49 @@ button.second{width:100%;font:inherit;font-size:16px;font-weight:700;color:var(-
       if(r && r.ok === false && r.reason === 'name_taken'){ taken = name; return; }
       taken = null; store.set('cv_name', name); renaming = false; manual = false; msg='';
       await refresh(true);
-    }catch(e){ msg = e.message === 'ended' ? '這堂課已經結束了。' : e.message === 'student_id_only' ? '這裡只能填學號，不要填姓名。' : '送出失敗，請再試一次（'+e.message+'）'; msgErr=true; }
+    }catch(e){ msg = e.message === 'ended' ? t('endedMsg') : e.message === 'student_id_only' ? t('idOnly') : t('sendFail',{e:e.message}); msgErr=true; }
     finally{ busy = false; render(); }
   }
 
   async function submit(){
     const qq = q();
-    if(preview){ msg='這是老師的預覽畫面，不會真的送出。'; msgErr=false; render(); return; }
+    if(preview){ msg=t('pvNoSend'); msgErr=false; render(); return; }
     const args = { p_code: code, p_device: device, p_choice: null, p_answers: null, p_num: null, p_reason: draftReason };
     if(qq.kind === 'matrix'){
       const cur = Object.assign({}, (state.vote && state.vote.answers) || {}, mxDraft);
       const missing = (qq.rows||[]).filter(r=>!cur[r.key]);
-      if(missing.length){ msg=`還有 ${missing.length} 列沒選：${missing.map(r=>r.label).join('、')}`; msgErr=true; render(); return; }
+      if(missing.length){ msg=t('rowsMissing',{n:missing.length,rows:missing.map(r=>r.label).join(t('listSep'))}); msgErr=true; render(); return; }
       args.p_answers = cur;
     } else if(qq.kind === 'number'){
       const raw = (numDraft !== null ? numDraft : (state.vote && state.vote.num!=null ? String(state.vote.num) : '')).replace(/[,，\s]/g,'').replace(/[０-９．]/g, c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0));
-      if(!/^-?\d+(\.\d+)?$/.test(raw)){ msg='請輸入數字（可以有小數點，不要加單位）。'; msgErr=true; render(); return; }
+      if(!/^-?\d+(\.\d+)?$/.test(raw)){ msg=t('numBad'); msgErr=true; render(); return; }
       args.p_num = Number(raw);
     } else if(qq.kind === 'note'){
-      if(!(draftReason||'').trim()){ msg='請先寫下留言。'; msgErr=true; render(); return; }
+      if(!(draftReason||'').trim()){ msg=t('needNote'); msgErr=true; render(); return; }
     } else if(qq.kind === 'cloud'){
       const ws = (wDraft || []).map(w=>(w||'').trim()).filter(Boolean);
-      if(!ws.length){ msg='至少寫一個關鍵字。'; msgErr=true; render(); return; }
+      if(!ws.length){ msg=t('needWord'); msgErr=true; render(); return; }
       args.p_answers = ws;
     } else {
       const choice = selected || (state.vote && state.vote.choice);
-      if(!choice){ msg='請選一個選項。'; msgErr=true; render(); return; }
+      if(!choice){ msg=t('needChoice'); msgErr=true; render(); return; }
       args.p_choice = choice;
     }
-    busy = true; msg='送出中…'; msgErr=false; render();
+    busy = true; msg=t('sending'); msgErr=false; render();
     try{
       await cvRpc('cv_answer', args);
       editing = false; selected = null; mxDraft = {}; numDraft = null; wDraft = null; msg='';
       await refresh(true);
     }catch(e){
       msgErr = true;
-      msg = e.message === 'closed' ? '這一題剛剛截止了。' : e.message === 'not_a_vote' ? '老師已經換到下一題了。' : e.message === 'incomplete' ? '每一列都要選。' : e.message === 'comment_required' ? '請先寫下留言。' : e.message === 'words_required' ? '至少寫一個關鍵字。' : '送出失敗，請再試一次（' + e.message + '）';
+      msg = e.message === 'closed' ? t('closedNow') : e.message === 'not_a_vote' ? t('movedOn') : e.message === 'incomplete' ? t('incomplete') : e.message === 'comment_required' ? t('needNote') : e.message === 'words_required' ? t('needWord') : t('sendFail',{e:e.message});
     }finally{ busy = false; render(); }
   }
 
   async function refresh(force){
     try{
       const s = await cvRpc('cv_me', { p_code: code, p_device: device });
-      if(!s){ $app.innerHTML = `<div class="center">找不到課堂「${cvEsc(code)}」，請確認代碼或重新掃描 QR code。</div>`; return false; }
+      if(!s){ $app.innerHTML = `<div class="center">${t('notFound',{c:cvEsc(code)})}</div>`; return false; }
       if(livePreview){ s.name = previewName; s.vote = null; s.prev = null; s.picks = []; }
       if((!s.name || renaming) && !rosterLoaded) await loadRoster();
       const qKey = s.question ? s.round + '|' + s.question.kind + '|' + s.question.title : String(s.round);
@@ -525,8 +552,8 @@ button.second{width:100%;font:inherit;font-size:16px;font-weight:700;color:var(-
     window.addEventListener('message', (e)=>{
       if(e.origin !== location.origin || !e.data || e.data.type !== 'cv-preview') return;
       const d = e.data;
-      state = { title: d.title || '課堂互動', round: d.round || 1, total: d.total || 1, is_open: true, ended: false,
-        name: '預覽同學', vote: null, prev: null, picks: [], question: d.question };
+      state = { title: d.title || t('title'), round: d.round || 1, total: d.total || 1, is_open: true, ended: false,
+        name: t('pvName'), vote: null, prev: null, picks: [], question: d.question };
       selected = null; mxDraft = {}; numDraft = null; wDraft = null; draftReason = ''; msg = ''; editing = false;
       render();
     });
