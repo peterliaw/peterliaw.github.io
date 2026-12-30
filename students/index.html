@@ -20,9 +20,11 @@ main{padding:18px 14px 40px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 16px 14px;margin-bottom:14px}
 .card h2{font-size:19px;color:var(--navy);margin:0 0 4px}
 .card p{margin:0 0 10px;color:var(--mut);font-size:15px}
+.when{margin:0 0 4px!important;color:var(--navy)!important;font-weight:700;font-size:15px}
+.tip{background:#fff8ec;border:1px solid var(--gold);border-left:5px solid var(--gold);border-radius:8px;padding:12px 14px;margin-bottom:14px;font-size:16px;line-height:1.6}
 .go{display:block;text-align:center;background:var(--navy);color:#fff;text-decoration:none;font-weight:700;border-radius:8px;padding:11px 14px;border-bottom:3px solid var(--gold)}
 .codeform{display:flex;gap:8px}
-.codeform input{flex:1;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:6px;padding:10px 12px;letter-spacing:.08em}
+.codeform input{flex:1;min-width:0;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:6px;padding:10px 12px;letter-spacing:.08em}
 .codeform button{flex:none;font:inherit;font-weight:700;background:var(--navy);color:#fff;border:0;border-radius:8px;padding:0 18px;cursor:pointer}
 .err{color:#b3261e;font-size:14px;margin-top:6px}
 .foot{font-size:12px;color:var(--mut);text-align:center;margin-top:18px}
@@ -36,8 +38,10 @@ main{padding:18px 14px 40px}
   <p id="sub"></p>
 </div></header>
 <main class="wrap">
+  <div class="tip" id="tip"></div>
   <section class="card">
     <h2 id="bH"></h2>
+    <p class="when" id="bW"></p>
     <p id="bP"></p>
     <form class="codeform" id="bForm" autocomplete="off">
       <input id="bCode" maxlength="20" autocapitalize="none" spellcheck="false">
@@ -48,12 +52,14 @@ main{padding:18px 14px 40px}
 
   <section class="card">
     <h2 id="vH"></h2>
+    <p class="when" id="vW"></p>
     <p id="vP"></p>
     <a class="go" id="vGo" href="../classvote/"></a>
   </section>
 
   <section class="card">
     <h2 id="cH"></h2>
+    <p class="when" id="cW"></p>
     <p id="cP"></p>
     <a class="go" id="cGo" href="../answer/check/"></a>
   </section>
@@ -64,14 +70,14 @@ main{padding:18px 14px 40px}
 (function(){
   var T = {
     zh: { tag:"給學生", h1:"廖宜慶老師的課程", sub:"上課會用到的地方都在這裡。登入只需要學號，不用填姓名。", btn:"English",
-          bH:"課程公告白板", bP:"上課時掃老師投影的 QR code 就會打開。也可以輸入白板代碼：", bPh:"白板代碼", bGo:"打開", bErr:"代碼是 6 到 20 個英文字母或數字，請再確認一次。",
-          vH:"課堂互動（投票、問答）", vP:"老師開始互動時會給一組課堂代碼，打開後輸入就可以參加。", vGo:"打開課堂互動",
-          cH:"查我的繳交紀錄", cP:"用學號和老師給的 4 位數密碼登入，看自己每個單元交了沒、什麼時候交的。不會顯示答案內容和分數。作答請掃紙本個案上的 QR code。", cGo:"查繳交紀錄",
+          bH:"課程公告白板", tip:"<b>交作業：</b>掃紙本個案上的 QR code，用學號和老師給的 4 位數密碼登入就能作答。其他上課要用的都在下面。", bW:"什麼時候用：想看老師發的課程公告時。", bP:"掃老師投影的 QR code 就會打開，也可以輸入老師給的白板代碼：", bPh:"白板代碼", bGo:"打開", bErr:"代碼是 6 到 20 個英文字母或數字，請再確認一次。",
+          vH:"課堂互動（投票、問答）", vW:"什麼時候用：上課時老師說要投票或提問時。", vP:"掃投影片上的 QR code，或按下面的按鈕，輸入老師給的課堂代碼。", vGo:"打開課堂互動",
+          cH:"查我的繳交紀錄", cW:"什麼時候用：想確認作業交了沒。", cP:"用學號和 4 位數密碼登入，會看到每個單元交了沒、什麼時候交的。看不到答案內容和分數。", cGo:"查繳交紀錄",
           foot:"這個頁面只放學生用的入口。" },
     en: { tag:"For students", h1:"Prof. Peter Liaw's courses", sub:"Everything you need in class is here. You sign in with your student ID only. No name needed.", btn:"中文",
-          bH:"Class announcement board", bP:"Scan the QR code your teacher shows in class. Or enter the board code:", bPh:"Board code", bGo:"Open", bErr:"The code is 6 to 20 letters or numbers. Please check it again.",
-          vH:"In-class activities (polls, Q&A)", vP:"Your teacher will give you a class code when an activity starts. Open the page and enter it.", vGo:"Open in-class activities",
-          cH:"My submissions", cP:"Sign in with your student ID and the 4-digit password from your teacher to see whether and when you submitted each unit. Answers and scores are not shown. To answer, scan the QR code on your printed case.", cGo:"Check my submissions",
+          bH:"Class announcement board", tip:"<b>To hand in your work:</b> scan the QR code on your printed case and sign in with your student ID and the 4-digit password from your teacher. Everything else you need in class is below.", bW:"When: to read your teacher's course announcements.", bP:"Scan the QR code your teacher shows, or type the board code from your teacher:", bPh:"Board code", bGo:"Open", bErr:"The code is 6 to 20 letters or numbers. Please check it again.",
+          vH:"In-class activities (polls, Q&A)", vW:"When: in class, when your teacher asks you to vote or ask a question.", vP:"Scan the QR code on the slide, or tap the button below and type the class code from your teacher.", vGo:"Open in-class activities",
+          cH:"My submissions", cW:"When: to check that your work was received.", cP:"Sign in with your student ID and 4-digit password. You will see whether and when you handed in each unit. Answers and scores are not shown.", cGo:"Check my submissions",
           foot:"This page has student links only." }
   };
   var $ = function(id){ return document.getElementById(id); };
@@ -82,7 +88,8 @@ main{padding:18px 14px 40px}
     var L = T[lang];
     document.documentElement.lang = lang === "en" ? "en" : "zh-Hant";
     document.title = lang === "en" ? "For students | Prof. Peter Liaw's courses" : "給學生｜廖宜慶老師的課程";
-    ["tag","h1","sub","bH","bP","bGo","vH","vP","vGo","cH","cP","cGo","foot"].forEach(function(k){ $(k).textContent = L[k]; });
+    ["tag","h1","sub","bH","bW","bP","bGo","vH","vW","vP","vGo","cH","cW","cP","cGo","foot"].forEach(function(k){ $(k).textContent = L[k]; });
+    $("tip").innerHTML = L.tip;
     $("langBtn").textContent = L.btn; $("bCode").placeholder = L.bPh; $("bErr").textContent = L.bErr;
     $("cGo").href = "../answer/check/" + (lang === "en" ? "?lang=en" : "");
   }
